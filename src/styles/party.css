@@ -1,0 +1,71 @@
+﻿.party-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: grid;
+  place-items: center;
+  background: #26020ed9;
+  backdrop-filter: blur(10px);
+}
+
+.party-panel {
+  width: 54vw;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  border: .16rem solid var(--gold);
+  border-radius: 2rem;
+  background: radial-gradient(ellipse at top, #db1836, #790d24 55%, #420616);
+  box-shadow: var(--shadow-deep), inset 0 0 2rem #ffbc4533;
+}
+
+.party-panel:has(.target-grid) { width: 82vw; }
+.party-panel header {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding: 1.4rem 2rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border-gold);
+}
+
+.gift-art { flex: none; width: 8rem; transform: rotate(-7deg); }
+.gift-art svg { display: block; width: 100%; height: auto; }
+.party-panel header b { letter-spacing: .12em; text-transform: uppercase; color: var(--gold-pale); }
+.party-panel h2 { margin: .2rem 0; color: var(--gold); font: 700 2.8rem/1.1 var(--font-display); }
+.party-panel header strong { font-size: 1.35rem; }
+.party-panel p { margin: .4rem 0 0; font-size: 1.08rem; }
+.party-panel .content { overflow-y: auto; scrollbar-width: none; padding: 1.2rem; }
+.party-panel h3 { margin: 0; font-size: 1.45rem; }
+.party-panel footer { padding: 0 0 1rem; color: var(--gold-pale); }
+
+.target-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+button.target-card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: .2rem .6rem;
+  padding: .85rem;
+  background: linear-gradient(125deg, #940d29, #480514);
+  color: white;
+  border-radius: 1rem;
+  text-align: left;
+  font-size: 1rem;
+  white-space: normal;
+  scroll-margin: 1rem;
+}
+
+.target-card .portrait { grid-row: span 2; }
+.target-card strong { grid-column: span 2; overflow-wrap: anywhere; }
+.target-card b { background: var(--gold); color: #490619; border-radius: 1rem; padding: .12rem .45rem; }
+.party-panel button:focus { outline: .25rem solid var(--gold); outline-offset: .18rem; box-shadow: 0 0 1rem var(--gold-glow); }
+
+@media (prefers-reduced-motion: reduce) {
+  .party-panel, .party-panel * { animation: none; transition: none; }
+}

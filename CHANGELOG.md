@@ -1,0 +1,48 @@
+# Changelog
+
+All notable changes to Friendsmas Game are documented in this file.
+
+## [Unreleased]
+
+## [1.2.0] - 2026-12-19
+
+### Added
+- In-app **Updates** panel on the title screen to check the latest GitHub release, download `FriendsmasGame.exe`, swap the portable executable atomically, and restart automatically.
+- GitHub Actions workflow (`.github/workflows/release.yml`) to run tests, build `FriendsmasGame.exe`, and publish/update GitHub Releases on pushes to `main`.
+
+## [1.1.0] - 2026-12-19
+
+### Changed
+- Deck Size now sets the total number of pairs on the grid—Santa, Grinch, and Mystery Present replace photo pairs—and the board layout always uses full rows with no trailing partial row.
+
+### Added
+- Multiplayer turns wait for the incoming player to press A, Enter, or Start Turn. A bell melody signals each controller pass, and louder sleigh bells mark the countdown.
+- Randomize Order in Players previews the opening turn order for the next game. The scoreboard shows the opening order for each new match and tournament round.
+- Party Mode with a Mystery Present pair and five effects: Double Trouble (next match scores x2), Naughty List (-1 point from an opponent with points), Christmas Miracle (3-second reveal of up to 4 unmatched cards), Secret Santa (+2 bonus points to another player), and Snowstorm (in-place shuffle of unmatched face-down cards).
+- Tournament series (3 or 5 rounds) with locked roster, photos, and rules, between-round cumulative standings, final podium, tied-champion crowns, and side awards (Photographic Memory, The Grinch, Christmas Coma, Lucky Elf).
+- Player portraits stored independently in `avatars/` with native file picker import, deck-photo copy, initials fallback, and stable player IDs in `config.json`.
+- Title screen Christmas tree with twinkling lights, hanging ornaments, mode/series summary badge, and 600 ms wrapped Play transition.
+- Pass-the-controller turn handoff banner showing the next player's portrait, color border, and turn-end reason in multiplayer.
+- Bundled offline AI Santa narration (17 `.mp3` clips in `public/audio/santa/`) with per-line rule highlighting and automatic background music ducking.
+- Procedural Web Audio cues for title unwrap, Mystery Present effects, tournament round completion, and trophy podium.
+- Floating score badges show each match award, including the ×2 multiplier for Double Trouble. Steals and gift bonuses retain their own badges.
+- Sneak peek ticks and highlights the last three seconds in gold. A crimson glow at the screen edges warns players when less than five seconds remain on a timed turn.
+- RB and Next Song show the new track in a Now Playing notification.
+- A “3 in a Row!” notice and glowing streak indicators celebrate the third match before the controller changes hands. Reduced motion keeps the visual cues static.
+
+### Changed
+- Smoothed card highlights, Santa and Grinch reveals, and the Snowstorm glow.
+- The controller handoff names the next player and identifies a completed three-match streak.
+- Redesigned Santa, Grinch, Mystery Present, ornament, and crown SVGs as 3:4 collectible cards without duplicate inline SVG IDs.
+- Updated board HUD with portrait baubles, Double Trouble `x2` badges, round indicators, Polaroid matched owner frames, and dense-board owner tooltips on focus.
+- Upgraded `config.json` loading in Rust with serde defaults so older roster/settings files migrate without data loss.
+- Expanded automated test coverage to 80 Vitest tests and 5 Rust unit tests.
+
+### Removed
+- Removed the Skip Confetti button. Confetti still ends automatically and respects reduced motion.
+- Removed completed planning and staffing docs (`PARTY-UPGRADE.md`, `TODO.md`, `AGENTS.md`).
+
+## [1.0.0]
+
+### Added
+- Initial portable Tauri v2 + Vite + TypeScript Windows desktop build (`FriendsmasGame.exe`) with Classic Mode parity, 1080p/4K borderless fullscreen layout, all-slot Xbox controller navigation, offline fonts, portable `photos/`, `music/`, and `audio/` folders, Web Audio carols, and Santa narration.

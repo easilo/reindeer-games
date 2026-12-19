@@ -1,0 +1,72 @@
+name: Build and Release Windows App
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo dependencies
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Run frontend and Rust checks
+        run: |
+          npx tsc --noEmit
+          npx vitest run
+          cargo test --manifest-path src-tauri/Cargo.toml --lib
+
+      - name: Build portable Windows executable
+        run: npm run tauri build
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $tag = "v$version"
+          $exe = "src-tauri/target/release/FriendsmasGame.exe"
+
+          if (-not (Test-Path $exe)) {
+            throw "Expected executable not found at $exe"
+          }
+
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $exe --clobber
+          } else {
+            gh release create $tag $exe `
+              --target "$env:GITHUB_SHA" `
+              --title "Friendsmas Game $tag for Windows" `
+              --generate-notes `
+              --latest
+          }

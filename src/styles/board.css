@@ -1,0 +1,613 @@
+/* Active Board Layout: ~12% HUD, ~82% Grid, ~6% Controller Legend */
+.hud [hidden] { display: none; }
+.legend button { font-size: 1em; padding: 4px 14px; }
+.board-view {
+  display: grid;
+  grid-template-rows: minmax(76px, 12vh) minmax(0, 1fr) minmax(40px, 6vh);
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  padding: 0 24px;
+}
+
+/* Top HUD */
+.hud {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(240px, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  margin-top: 10px;
+  padding: 10px 22px;
+  border-radius: var(--radius-lg);
+  background: var(--glass);
+  border: 1.5px solid var(--border-gold);
+  box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255, 240, 190, 0.18);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  min-height: 0;
+}
+
+/* Player score pills */
+.scores {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+  max-height: 100%;
+  overflow: clip;
+  overflow-clip-margin: 18px;
+}
+.scores:has(.player:nth-child(5)) { gap: 5px; }
+.scores:has(.player:nth-child(5)) .player { padding: 2px 8px; gap: 5px; }
+.scores:has(.player:nth-child(5)) .name { max-width: 6vw; }
+.scores:has(.player:nth-child(9)) .player { font-size: .82rem; }
+.scores:has(.player:nth-child(9)) :is(.score,.name) { font-size: inherit; }
+
+.player {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(54, 4, 14, 0.72);
+  border: 2px solid rgba(255, 249, 238, 0.18);
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.player.active {
+  border-color: var(--gold);
+  background: linear-gradient(180deg, rgba(138, 16, 38, 0.92) 0%, rgba(86, 8, 22, 0.95) 100%);
+  box-shadow: 0 0 20px var(--gold-glow), inset 0 1px 0 rgba(255, 240, 190, 0.35);
+  transform: scale(1.05);
+}
+
+.player .portrait.bauble {
+  position: relative;
+  flex: none;
+  width: 1.65em;
+  height: 1.65em;
+  border-radius: 50%;
+  box-shadow: 0 0 .42em color-mix(in srgb, var(--color) 55%, transparent);
+}
+.player .portrait-frame {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 2px solid var(--color);
+  background: radial-gradient(circle at 30% 20%, white, var(--color) 64%);
+}
+.player .portrait-frame img { width: 100%; height: 100%; object-fit: cover; }
+.player .portrait-initials { color: #300914; font-size: .72em; font-weight: 700; }
+.player .portrait.bauble::before {
+  content: '';
+  position: absolute;
+  top: -.11em;
+  left: 35%;
+  width: 30%;
+  height: .2em;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--gold-deep), var(--gold-pale), var(--gold-deep));
+}
+.player .multiplier, .round-badge {
+  flex: none;
+  padding: .08em .42em;
+  border-radius: var(--radius-pill);
+  color: #45101a;
+  background: linear-gradient(var(--gold-pale), var(--gold));
+  box-shadow: 0 0 .5em var(--gold-glow);
+  font-size: .8em;
+  font-weight: 700;
+}
+.hud-center { min-width: 0; text-align: center; }
+.round-badge:not([hidden]) { display: inline-block; margin-bottom: .18em; }
+.scores:has(.player:nth-child(5)) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.scores:has(.player:nth-child(5)) .player { min-width: 0; font-size: min(1rem, 2vh); }
+.scores:has(.player:nth-child(5)) .score { margin-left: auto; font-size: inherit; }
+.scores:has(.player:nth-child(9)) {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.scores:has(.player:nth-child(9)) .player { font-size: min(.82rem, 1.7vh); gap: .2em; padding-inline: .3em; }
+
+.player > .name {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--cream);
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player > .score {
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: var(--gold-pale);
+  font-variant-numeric: tabular-nums;
+  padding-left: 4px;
+}
+
+/* Floating score delta (+2 / -2) */
+.player > .delta {
+  white-space: nowrap;
+  position: absolute;
+  top: 4px;
+  z-index: 2;
+  right: 10px;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--gold);
+  color: #460511;
+  font-size: 0.95rem;
+  font-weight: 700;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  animation: delta-float 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.player > .delta.neg { background: #ffadb6; color: #560619; }
+.player > .delta.pos { background: #9dffcb; color: #043625; }
+.player:has(> .delta) { z-index: 4; }
+
+@keyframes delta-float {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.8);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.08);
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(-16px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-26px) scale(0.95);
+  }
+}
+
+/* Turn announcement */
+.message {
+  text-align: center;
+  font-size: clamp(1.1rem, 1.55vw, 1.65rem);
+  font-weight: 600;
+  color: var(--cream);
+  text-shadow: 0 2px 10px rgba(34, 2, 8, 0.55);
+  line-height: 1.2;
+  padding: 0 8px;
+}
+
+/* Right HUD controls: Streak pips + Turn Clock */
+.hud > :last-child {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+}
+
+.streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(46, 4, 12, 0.6);
+  border: 1.5px solid rgba(255, 209, 92, 0.3);
+}
+
+.streak > i {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 209, 92, 0.55);
+  background: rgba(255, 209, 92, 0.08);
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.streak > i.on {
+  border-color: var(--gold-pale);
+  background: radial-gradient(circle at 35% 35%, #fff7d6 0%, var(--gold) 60%, var(--gold-deep) 100%);
+  box-shadow: 0 0 12px var(--gold-glow);
+  transform: scale(1.18);
+}
+
+.clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 156px;
+}
+
+.clock > .track {
+  flex: 1;
+  height: 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(42, 3, 11, 0.78);
+  border: 1px solid rgba(255, 209, 92, 0.32);
+  overflow: hidden;
+}
+
+.clock > .track > .fill {
+  height: 100%;
+  width: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--gold-deep) 0%, var(--gold) 100%);
+  transition: width 0.12s linear, background 0.2s ease;
+}
+
+.clock > .seconds {
+  font-size: 1.45rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold-pale);
+  min-width: 2.6ch;
+  text-align: right;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.clock.low > .track > .fill {
+  background: linear-gradient(90deg, #ff3b3f 0%, #ff9a3c 100%);
+}
+
+.clock.low > .seconds {
+  color: #ffd1d1;
+  animation: clock-pulse 0.55s ease-in-out infinite alternate;
+}
+
+@keyframes clock-pulse {
+  from {
+    transform: scale(1);
+    text-shadow: 0 0 8px rgba(255, 90, 95, 0.55);
+  }
+  to {
+    transform: scale(1.14);
+    text-shadow: 0 0 18px rgba(255, 90, 95, 0.95);
+  }
+}
+
+/* Card Grid Area */
+.grid-area {
+  position: relative;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 4px;
+  overflow: hidden;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 6), var(--card-width, 130px));
+  justify-content: center;
+  align-content: center;
+}
+
+/* Individual Card */
+button.card {
+  position: relative;
+  display: block;
+  width: var(--card-width, 130px);
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  border: none;
+  border-radius: 14px;
+  background: transparent;
+  box-shadow: none;
+  perspective: 1000px;
+  cursor: pointer;
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s ease;
+}
+
+button.card:hover:not(:disabled) {
+  transform: scale(1.03);
+  box-shadow: none;
+}
+
+/* Luminous gold controller focus ring + shimmer sweep */
+button.card:focus {
+  outline: 4px solid var(--gold);
+  outline-offset: 3px;
+  transform: scale(1.06);
+  z-index: 12;
+  box-shadow:
+    0 0 0 7px rgba(255, 209, 92, 0.3),
+    0 18px 36px rgba(20, 1, 5, 0.62);
+}
+
+button.card:is(:focus, :hover)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  pointer-events: none;
+  z-index: 3;
+  background: linear-gradient(
+    118deg,
+    transparent 24%,
+    rgba(255, 240, 190, 0.42) 48%,
+    rgba(255, 209, 92, 0.14) 56%,
+    transparent 76%
+  );
+  background-size: 300% 100%;
+  background-repeat: no-repeat;
+  animation: card-shimmer 1.8s ease-in-out infinite;
+}
+
+@keyframes card-shimmer {
+  0% { background-position: 100% 50%; opacity: 0; }
+  32% { opacity: 1; }
+  72%, 100% { background-position: 0% 50%; opacity: 0; }
+}
+
+button.card > .inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  transform-style: preserve-3d;
+  transition: transform 0.42s cubic-bezier(0.34, 1.22, 0.64, 1);
+  box-shadow: 0 10px 24px rgba(26, 2, 7, 0.48);
+}
+
+button.card.up > .inner,
+button.card.done > .inner {
+  transform: rotateY(180deg);
+}
+
+button.card .face {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Pine-velvet card back with double gold frame, ornament SVG, and oversized number */
+button.card .face.back {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background:
+    repeating-linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.025) 0 2px,
+      transparent 2px 7px
+    ),
+    radial-gradient(circle at 50% 34%, var(--pine-light) 0%, var(--pine) 52%, var(--pine-dark) 100%);
+  border: 2px solid var(--gold-deep);
+  box-shadow:
+    inset 0 0 0 5px rgba(8, 40, 29, 0.92),
+    inset 0 0 0 6.5px rgba(255, 209, 92, 0.55);
+}
+
+button.card .face.back svg {
+  position: absolute;
+  width: 68%;
+  height: 68%;
+  opacity: 0.87;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
+}
+
+button.card .face.back b {
+  position: relative;
+  top: 7%;
+  z-index: 1;
+  font-size: clamp(1.2rem, calc(var(--card-width, 130px) * 0.34), 3.1rem);
+  font-weight: 700;
+  color: var(--cream);
+  line-height: 1;
+  text-shadow:
+    0 3px 10px rgba(0, 0, 0, 0.7),
+    0 0 16px rgba(255, 209, 92, 0.25);
+}
+
+/* Card front face */
+button.card .face.front {
+  transform: rotateY(180deg);
+  background: var(--cream);
+  border: 3px solid var(--cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+button.card .face.front img,
+button.card .face.front svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Matched state */
+button.card.done {
+  opacity: 1;
+  animation: card-match-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+button.card.done .face.front {
+  flex-direction: column;
+  padding: calc(var(--card-width) * .025);
+  border: max(3px, calc(var(--card-width) * .027)) solid var(--color, var(--gold));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+    0 0 18px color-mix(in srgb, var(--color, var(--gold)) 52%, transparent);
+}
+
+button.card.done .front > :is(img, svg) { min-height: 0; border-radius: 6px; }
+.owner-tag {
+  flex: none;
+  max-width: 100%;
+  padding-top: .2em;
+  color: #48101a;
+  font-size: clamp(.75rem, calc(var(--card-width) * .135), 1.35rem);
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.grid.dense .owner-tag { display: none; }
+.grid.dense button.card.done .front { padding: 0; }
+.grid.dense button.card.done:is(:focus, :hover) .owner-tag {
+  display: block;
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  padding: .25em;
+  background: var(--cream);
+  font-size: min(1rem, calc(var(--card-width) * .16));
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+button.card.miracle .front {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px var(--gold-pale), 0 0 1.35rem var(--gold);
+}
+.grid.snowstorm button.card:not(.done)::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  background: conic-gradient(#dafaff, #69cbee, white, #69cbee, #dafaff);
+  box-shadow: 0 0 .8rem #8de8ff;
+  pointer-events: none;
+  animation: ice-swirl .8s ease-in-out infinite;
+}
+@keyframes ice-swirl {
+  50% { opacity: .65; box-shadow: 0 0 1.4rem #dafaff; }
+}
+
+@keyframes card-match-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.09);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Bottom Xbox controller legend */
+.legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 6px 18px;
+  font-size: clamp(0.9rem, 1.1vw, 1.08rem);
+  font-weight: 500;
+  color: var(--cream-soft);
+  text-shadow: 0 2px 6px rgba(28, 2, 7, 0.65);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.legend b,
+.legend kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 9px;
+  margin-right: 4px;
+  border-radius: var(--radius-pill);
+  background: rgba(56, 3, 13, 0.72);
+  border: 1.5px solid var(--border-gold);
+  color: var(--gold);
+  font-family: var(--font-ui);
+  font-size: 0.92em;
+  font-weight: 700;
+}
+
+.board-view.clock-urgent::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  box-shadow: inset 0 0 5vmin 1vmin rgb(255 12 54 / 62%);
+  animation: urgent-edge .65s ease-in-out infinite alternate;
+}
+
+@keyframes urgent-edge {
+  from { opacity: .42; }
+  to { opacity: 1; }
+}
+
+.clock.peek-final > .seconds,
+.streak.streak-maxed {
+  color: var(--gold);
+  filter: drop-shadow(0 0 .4rem rgb(255 209 92 / 75%));
+  animation: hud-beat 1s ease-out infinite;
+}
+
+.streak.streak-maxed { animation-duration: .6s; }
+
+@keyframes hud-beat {
+  15% { transform: scale(1.14); }
+  65% { transform: scale(1); }
+}
+
+.cap-toast:not([hidden]) {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 45;
+  pointer-events: none;
+  display: grid;
+  gap: .3rem;
+  text-align: center;
+  padding: 1rem 2rem;
+  border: 2px solid var(--gold);
+  border-radius: var(--radius-lg);
+  background: var(--glass-strong);
+  box-shadow: var(--shadow-deep);
+  font-size: 1.3rem;
+}
+
+.cap-toast strong { color: var(--gold); font-size: 2rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .board-view.clock-urgent::after,
+  .clock.peek-final > .seconds,
+  .streak.streak-maxed,
+  .grid.snowstorm button.card:not(.done)::before,
+  .player > .delta,
+  .clock.low > .seconds,
+  button.card:is(:focus, :hover)::after,
+  button.card.done {
+    animation: none !important;
+  }
+
+  button.card > .inner,
+  button.card,
+  .player,
+  .streak > i,
+  .clock > .track > .fill {
+    transition: none !important;
+  }
+}

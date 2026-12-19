@@ -1,0 +1,35 @@
+import { describe, expect, it } from 'vitest'
+import { gridMove, PadReader } from './controller'
+
+function pad(pressed: number[], axes = [0, 0]) {
+  const buttons = Array.from({ length: 16 }, (_, i) => ({ pressed: pressed.includes(i) }))
+  return { buttons, connected: true, axes }
+}
+
+describe('Xbox controls', () => {
+  it('merges slots, deduplicates buttons and requires a release before a second press', () => {
+    const reader = new PadReader()
+    const connected = [pad([0, 5]), null, null, pad([0, 9])]
+    expect(reader.read(connected, 0)).toEqual(['accept', 'skip', 'pause'])
+    expect(reader.read(connected, 500)).toEqual([])
+    reader.read([], 501)
+    expect(reader.read([null, pad([0, 1, 2, 3])], 502)).toEqual(['accept', 'back', 'music', 'how'])
+  })
+
+  it('uses the dominant axis and a 0.45 deadzone with 320/110 ms repeat', () => {
+    const reader = new PadReader()
+    expect(reader.read([pad([], [0.44, -0.44])], 0)).toEqual([])
+    const held = [pad([], [-0.45, 0.3])]
+    expect([1, 320, 321, 430, 431].map(t => reader.read(held, t)))
+      .toEqual([['left'], [], ['left'], [], ['left']])
+    expect(reader.read([pad([13])], 432)).toEqual(['down'])
+  })
+
+  it('wraps within each row and column of an incomplete grid', () => {
+    expect(gridMove(9, 10, 4, 'right')).toBe(8)
+    expect(gridMove(8, 10, 4, 'left')).toBe(9)
+    expect(gridMove(2, 10, 4, 'up')).toBe(6)
+    expect(gridMove(6, 10, 4, 'down')).toBe(2)
+    expect(gridMove(1, 10, 4, 'up')).toBe(9)
+  })
+})

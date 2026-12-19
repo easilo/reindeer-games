@@ -1,0 +1,418 @@
+@font-face {
+  font-family: 'Fredoka';
+  src: url('/fonts/fredoka.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Mountains of Christmas';
+  src: url('/fonts/mountains-of-christmas.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg-center: #da193b;
+  --bg-mid: #a30f28;
+  --bg-edge: #6e0819;
+  --bg-deep: #4a0410;
+
+  --gold: #ffd15c;
+  --gold-deep: #f2b429;
+  --gold-pale: #fff0be;
+  --gold-glow: rgba(255, 209, 92, 0.65);
+
+  --pine: #0f3e2e;
+  --pine-dark: #08281d;
+  --pine-light: #185741;
+
+  --cream: #fff9ee;
+  --cream-soft: rgba(255, 249, 238, 0.86);
+  --cream-muted: rgba(255, 249, 238, 0.64);
+
+  --emerald: #2ecc71;
+  --emerald-deep: #126e3b;
+  --danger: #ff5a5f;
+
+  --glass: rgba(74, 4, 16, 0.62);
+  --glass-strong: rgba(56, 3, 13, 0.88);
+  --border-gold: rgba(255, 209, 92, 0.42);
+  --border-gold-strong: rgba(255, 209, 92, 0.88);
+
+  --font-display: 'Mountains of Christmas', Georgia, serif;
+  --font-ui: 'Fredoka', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
+  --shadow-soft: 0 12px 32px rgba(34, 2, 8, 0.45);
+  --shadow-deep: 0 24px 64px rgba(22, 1, 5, 0.68);
+}
+
+@media (min-width: 1600px) {
+  :root { font-size: min(1.15vw, 2.1vh); }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-family: var(--font-ui);
+  color: var(--cream);
+  background: radial-gradient(
+    ellipse 85% 75% at 50% 42%,
+    var(--bg-center) 0%,
+    var(--bg-mid) 52%,
+    var(--bg-edge) 100%
+  );
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Warm golden bokeh lights along the upper border */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(circle 110px at 8% 4%, rgba(255, 214, 102, 0.34), transparent 72%),
+    radial-gradient(circle 80px at 21% 9%, rgba(255, 240, 190, 0.24), transparent 70%),
+    radial-gradient(circle 130px at 36% 2%, rgba(255, 198, 72, 0.28), transparent 74%),
+    radial-gradient(circle 95px at 52% 7%, rgba(255, 232, 160, 0.22), transparent 70%),
+    radial-gradient(circle 125px at 68% 3%, rgba(255, 209, 92, 0.3), transparent 74%),
+    radial-gradient(circle 85px at 83% 8%, rgba(255, 240, 190, 0.24), transparent 70%),
+    radial-gradient(circle 115px at 94% 4%, rgba(255, 200, 74, 0.32), transparent 72%);
+  animation: bokeh-breathe 9s ease-in-out infinite alternate;
+}
+
+/* Subtle festive edge vignette */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    ellipse 96% 92% at 50% 50%,
+    transparent 62%,
+    rgba(40, 2, 9, 0.45) 100%
+  );
+}
+
+@keyframes bokeh-breathe {
+  0% {
+    opacity: 0.78;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(4px) scale(1.02);
+  }
+}
+
+/* Dual-layer snowfall container */
+#snow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+#snow i {
+  position: absolute;
+  top: -24px;
+  left: var(--x, 50%);
+  width: var(--size, 6px);
+  height: var(--size, 6px);
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, rgba(255, 249, 238, 0.72) 65%, transparent 100%);
+  opacity: 0.85;
+  will-change: transform;
+  animation: snowfall var(--duration, 10s) linear var(--delay, 0s) infinite;
+}
+
+/* Foreground crisp flakes */
+#snow i:nth-child(odd) {
+  opacity: 0.88;
+  box-shadow: 0 0 6px rgba(255, 249, 238, 0.55);
+}
+
+/* Background soft flakes */
+#snow i:nth-child(even) {
+  opacity: 0.42;
+  filter: blur(1.5px);
+}
+
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, -4vh, 0);
+  }
+  50% {
+    transform: translate3d(var(--drift, 24px), 52vh, 0);
+  }
+  100% {
+    transform: translate3d(calc(var(--drift, 24px) * -0.5), 108vh, 0);
+  }
+}
+
+#app {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Native interactive controls */
+button,
+input,
+select {
+  font-family: var(--font-ui);
+  color: var(--cream);
+}
+
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 24px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--gold);
+  background: linear-gradient(180deg, #ffe082 0%, var(--gold) 52%, var(--gold-deep) 100%);
+  color: #460511;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(34, 2, 8, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  transition:
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.16s ease,
+    background 0.16s ease,
+    border-color 0.16s ease;
+}
+
+button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(34, 2, 8, 0.48), 0 0 18px rgba(255, 209, 92, 0.38);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+button.secondary {
+  background: linear-gradient(180deg, rgba(114, 14, 33, 0.88) 0%, rgba(76, 6, 19, 0.94) 100%);
+  color: var(--cream);
+  border-color: var(--border-gold);
+  box-shadow: 0 6px 18px rgba(28, 2, 7, 0.4), inset 0 1px 0 rgba(255, 240, 190, 0.14);
+}
+
+button.secondary:hover:not(:disabled) {
+  border-color: var(--gold);
+  background: linear-gradient(180deg, rgba(138, 18, 40, 0.94) 0%, rgba(88, 8, 22, 0.96) 100%);
+}
+
+input[type='text'],
+select {
+  padding: 11px 16px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--border-gold);
+  background: rgba(46, 4, 12, 0.85);
+  color: var(--cream);
+  font-size: 1.08rem;
+  font-weight: 500;
+  min-height: 46px;
+}
+
+select option {
+  background: #4e0613;
+  color: var(--cream);
+}
+
+input[type='checkbox'] {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+
+input[type='range'] {
+  accent-color: var(--gold);
+  height: 8px;
+  cursor: pointer;
+}
+
+/* Controller-first luminous gold focus ring */
+button:focus,
+input:focus,
+select:focus {
+  outline: max(4px, .2rem) solid var(--gold);
+  outline-offset: max(3px, .15rem);
+  box-shadow:
+    0 0 0 7px rgba(255, 209, 92, 0.28),
+    0 12px 28px rgba(22, 1, 5, 0.55);
+}
+
+button:focus:not(.card) {
+  transform: scale(1.04);
+}
+
+/* Special-event & status toast */
+#toast[hidden] {
+  display: none;
+}
+
+#toast {
+  position: fixed;
+  top: 13.5vh;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  min-width: 340px;
+  max-width: min(42.5rem, 88vw);
+  padding: 1rem 1.75rem;
+  border-radius: var(--radius-lg);
+  background: var(--glass-strong);
+  border: 2px solid var(--gold);
+  box-shadow: var(--shadow-deep), 0 0 32px rgba(255, 209, 92, 0.35);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  pointer-events: none;
+  animation: toast-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+#toast > strong {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 2.4vw, 2.3rem);
+  line-height: 1.1;
+  color: var(--gold);
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+#toast > small {
+  font-size: 1.08rem;
+  font-weight: 500;
+  color: var(--cream);
+}
+
+#toast.santa {
+  background: linear-gradient(135deg, rgba(128, 12, 32, 0.96), rgba(74, 5, 17, 0.96));
+  border-color: var(--gold);
+  box-shadow:
+    var(--shadow-deep),
+    0 0 42px rgba(255, 209, 92, 0.62),
+    inset 0 0 24px rgba(255, 209, 92, 0.22);
+  animation:
+    toast-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both,
+    santa-sparkle 1.4s ease-in-out infinite alternate;
+}
+
+#toast.gift {
+  background: linear-gradient(135deg, #99175d, #490832);
+  border-color: var(--gold-pale);
+  box-shadow: var(--shadow-deep), 0 0 1rem var(--gold-glow),
+    0 0 2.6rem #ff309abb, inset 0 0 1rem #ffd15c38;
+}
+
+#toast.grinch {
+  background: linear-gradient(135deg, rgba(16, 78, 46, 0.96), rgba(9, 44, 27, 0.98));
+  border-color: var(--emerald);
+  box-shadow:
+    var(--shadow-deep),
+    0 0 42px rgba(46, 204, 113, 0.52),
+    inset 0 0 24px rgba(46, 204, 113, 0.2);
+  animation:
+    toast-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both,
+    grinch-flash 0.7s ease-out;
+}
+
+#toast.grinch > strong {
+  color: #a8ffcb;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -14px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes santa-sparkle {
+  0% {
+    box-shadow:
+      var(--shadow-deep),
+      0 0 28px rgba(255, 209, 92, 0.48),
+      inset 0 0 16px rgba(255, 209, 92, 0.16);
+  }
+  100% {
+    box-shadow:
+      var(--shadow-deep),
+      0 0 54px rgba(255, 209, 92, 0.8),
+      inset 0 0 30px rgba(255, 209, 92, 0.3);
+  }
+}
+
+@keyframes grinch-flash {
+  0% {
+    filter: brightness(1.35);
+  }
+  100% {
+    filter: brightness(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  #snow i,
+  #toast,
+  #toast.santa,
+  #toast.gift,
+  #toast.grinch {
+    animation: none !important;
+  }
+
+  #snow {
+    opacity: 0.25;
+  }
+
+  button,
+  input,
+  select {
+    transition: none !important;
+  }
+}
