@@ -4,8 +4,10 @@ All notable changes to Reindeer Games are documented in this file.
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-20
+
 ### Changed
-- The gameplay board uses the space below the cards for photos. The pause button now sits beside the timer, and Menu / Start and P still work.
+- Removed the controls strip to give the cards more room. The pause button now sits beside the timer, and Menu / Start and P still work.
 - Boards with eight or more cards use at least three rows. Short final rows are centered and controller navigation skips empty spaces.
 
 ## [1.3.0] - 2026-12-20
