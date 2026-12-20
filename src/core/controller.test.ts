@@ -25,11 +25,26 @@ describe('Xbox controls', () => {
     expect(reader.read([pad([13])], 432)).toEqual(['down'])
   })
 
-  it('wraps within each row and column of an incomplete grid', () => {
+  it('wraps around the empty edges of a centered final row', () => {
     expect(gridMove(9, 10, 4, 'right')).toBe(8)
     expect(gridMove(8, 10, 4, 'left')).toBe(9)
-    expect(gridMove(2, 10, 4, 'up')).toBe(6)
-    expect(gridMove(6, 10, 4, 'down')).toBe(2)
-    expect(gridMove(1, 10, 4, 'up')).toBe(9)
+    expect(gridMove(2, 10, 4, 'up')).toBe(9)
+    expect(gridMove(6, 10, 4, 'down')).toBe(9)
+    expect(gridMove(1, 10, 4, 'up')).toBe(8)
+    expect(gridMove(4, 10, 4, 'down')).toBe(0)
+    expect(gridMove(3, 10, 4, 'up')).toBe(7)
+  })
+
+  it('keeps navigation reversible on full and centered boards', () => {
+    for (const [count, cols] of [[4, 2], [8, 3], [10, 4], [14, 5], [16, 4], [24, 6], [200, 20]]) {
+      for (let i = 0; i < count; i++) {
+        const down = gridMove(i, count, cols, 'down')
+        const right = gridMove(i, count, cols, 'right')
+        expect(down).toBeGreaterThanOrEqual(0)
+        expect(down).toBeLessThan(count)
+        expect(gridMove(down, count, cols, 'up')).toBe(i)
+        expect(gridMove(right, count, cols, 'left')).toBe(i)
+      }
+    }
   })
 })

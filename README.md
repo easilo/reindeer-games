@@ -16,7 +16,7 @@ The game runs offline. It includes an illustrated deck, Christmas carols, and Sa
 4. Choose **Rules** to set the mode, board size, turn timer, reveal delay, and number of rounds.
 5. Select **Play**. Everyone gets five seconds to study the board before the cards turn over.
 
-![Riley has found one of 12 pairs. The gold pointer marks card 12 and one streak star is lit.](docs/screenshots/board.png)
+![Riley has found one of 12 pairs. The gold pointer marks card 15 and one streak star is lit.](docs/screenshots/board.png)
 
 ## How to win
 
@@ -31,11 +31,13 @@ After a miss, a timeout, or three consecutive matches, pass the controller. The 
 ### Ways to play
 
 - **Classic** — Match pairs for points. With special cards enabled, Santa resets your streak and lets you keep playing. The Grinch steals up to two extra points from your highest-scoring opponent.
-- **Party** — A Mystery Present pair can double your next match, take a point from an opponent, give someone two points, reveal up to four cards, or shuffle the face-down cards.
+- **Party** — Each multiplayer round replaces one photo pair with one Mystery Present pair. Matching the two presents can double your next match, take a point from an opponent, give someone two points, reveal up to four cards, or shuffle the face-down cards.
 - **Tournament** — Play three or five rounds with the same players, photos, and rules. Scores carry over to a final podium with group awards.
 - **Solo** — Select one player to practice on a Classic board without a timer or special cards.
 
 ## Controls
+
+Tap the pause icon at the top right of the board to open the menu.
 
 | Action | Xbox controller | Keyboard |
 | --- | --- | --- |

@@ -51,13 +51,20 @@ export class PadReader {
 export function gridMove(index: number, count: number, columns: number, dir: Direction) {
   const start = index - index % columns
   const end = Math.min(count, start + columns) - 1
-  const column = index % columns
-  switch (dir) {
-    case 'left': return index === start ? end : index - 1
-    case 'right': return index === end ? start : index + 1
-    case 'up': return start ? index - columns : column + Math.floor((count - 1 - column) / columns) * columns
-    case 'down': return index + columns < count ? index + columns : column
-  }
+  if (dir === 'left') return index === start ? end : index - 1
+  if (dir === 'right') return index === end ? start : index + 1
+
+  // A short final row is centered. Wrap past empty positions at its edges.
+  const lastStart = Math.floor((count - 1) / columns) * columns
+  const lastSize = count - lastStart
+  const offset = Math.floor((columns - lastSize) / 2)
+  const column = index - start + (start === lastStart ? offset : 0)
+  const hasLast = column >= offset && column < offset + lastSize
+  const bottom = hasLast ? lastStart : lastStart - columns
+  const next = dir === 'up'
+    ? (start === 0 ? bottom : start - columns)
+    : (start === bottom ? 0 : start + columns)
+  return next + column - (next === lastStart ? offset : 0)
 }
 
 function controls(root: HTMLElement) {

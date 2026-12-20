@@ -1,14 +1,11 @@
-/* Active Board Layout: ~12% HUD, ~82% Grid, ~6% Controller Legend */
 .hud [hidden] { display: none; }
-.legend button { font-size: 1em; padding: 4px 14px; }
 .board-view {
   display: grid;
-  grid-template-rows: minmax(76px, 12vh) minmax(0, 1fr) minmax(40px, 6vh);
+  grid-template-rows: minmax(76px, 12vh) minmax(0, 1fr);
   width: 100vw;
   height: 100vh;
   overflow: hidden;
   padding: 0 clamp(8px, 1.7vw, 38px);
-  background: linear-gradient(0deg, #021127aa, transparent 9%);
 }
 
 /* Top HUD */
@@ -209,7 +206,16 @@
   padding: 0 8px;
 }
 
-/* Right HUD controls: Streak pips + Turn Clock */
+button.board-pause {
+  width: clamp(40px, 5.4vh, 72px);
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--gold-pale);
+}
+.board-pause svg { width: 58%; }
+
+/* Streak, clock and pause */
 .hud > :last-child {
   display: flex;
   align-items: center;
@@ -316,14 +322,15 @@
 }
 
 .grid {
-  display: grid;
-  grid-template-columns: repeat(var(--cols, 6), var(--card-width, 130px));
+  display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-content: center;
 }
 
 /* Individual Card */
 button.card {
+  flex: none;
   position: relative;
   display: block;
   width: var(--card-width, 130px);
@@ -512,7 +519,7 @@ button.card.miracle .front {
   }
 }
 
-/* Bottom Xbox controller legend */
+/* Title screen controller hints */
 .legend {
   display: flex;
   align-items: center;
@@ -543,10 +550,7 @@ button.card.miracle .front {
   font-weight: 700;
 }
 
-.controls, .controls > span { display: flex; align-items: center; }
-.controls { gap: 1.3em; }
-.legend .controls > span { gap: .25em; }
-.legend kbd:is(.key-a, .key-x, .key-y) {
+.legend kbd:is(.key-a, .key-y) {
   width: 1.65em;
   height: 1.65em;
   padding: 0;
@@ -557,7 +561,6 @@ button.card.miracle .front {
 }
 
 .legend .key-a { background: #098442; }
-.legend .key-x { background: #1862c0; }
 .legend kbd.key-y { background: #ffd452; color: #342516; }
 
 @media (max-width: 1150px) {
@@ -566,12 +569,11 @@ button.card.miracle .front {
   .player { padding: .32em .46em; }
   .player > .name, .player > .score { font-size: 1em; }
   .clock > .seconds { font-size: 1.45em; }
-  .board-view .legend { font-size: 1.32vw; gap: 1em; }
 }
 
 @media (max-aspect-ratio: 6/5), (max-width: 1080px) and (max-aspect-ratio: 3/2) {
-  .board-view { grid-template-rows: minmax(105px, 15vh) minmax(0, 1fr) minmax(46px, 7vh); }
-  .board-view:has(.player:nth-child(5)) { grid-template-rows: minmax(136px, 19vh) minmax(0, 1fr) minmax(46px, 7vh); }
+  .board-view { grid-template-rows: minmax(105px, 15vh) minmax(0, 1fr); }
+  .board-view:has(.player:nth-child(5)) { grid-template-rows: minmax(136px, 19vh) minmax(0, 1fr); }
   .hud, .hud:has(.player:nth-child(9)) { grid-template-columns: 1fr auto; font-size: min(2vw, 1rem); }
   .hud .scores:has(.player:nth-child(4)) .player { font-size: min(1.95vw, 1.9vh); }
   .hud .scores:has(.player:nth-child(9)) .player { font-size: min(1.65vw, 1.9vh); }
@@ -580,8 +582,6 @@ button.card.miracle .front {
   .message { font-size: min(2.6vw, 2.2vh); }
   .clock { min-width: 16vw; }
   .board-status { font-size: min(2.2vw, 1.6vh); }
-  .board-view .legend { font-size: min(1.8vw, 1rem); padding-inline: 0; }
-  .controls { flex-wrap: wrap; gap: .4em 1em; justify-content: center; }
 }
 
 .board-view.clock-urgent::after {

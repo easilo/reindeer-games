@@ -72,29 +72,34 @@ export function computeGridLayout(count: number, width: number, height: number):
   const gap = Math.max(2, Math.min(16, Math.floor(Math.min(width, height) * 0.014),
     Math.floor(Math.sqrt(width * height / count) / 6)))
 
-  let bestCols = 1
-  let bestRows = count
-  let bestCardWidth = -Infinity
-
-  for (let cols = 1; cols <= count; cols++) {
-    if (count % cols !== 0) continue
-    const rows = count / cols
+  // Keep rows full when possible. Eight, ten and fourteen cards need a short
+  // final row to avoid a two-row strip, so center those cards in the grid.
+  const minSide = count >= 8 ? 3 : count >= 4 ? 2 : 1
+  let best: GridLayout | null = null
+  let bestStretch = Infinity
+  for (let cols = minSide; cols <= count; cols++) {
+    const rows = Math.ceil(count / cols)
+    if (rows < minSide) break
     const maxW = (width - gap * (cols - 1)) / cols
     const maxH = (height - gap * (rows - 1)) / rows
-    const cardW = Math.floor(Math.min(maxW, maxH * 0.75))
-    if (cardW > bestCardWidth) {
-      bestCardWidth = cardW
-      bestCols = cols
-      bestRows = rows
-    }
-  }
+    const cardWidth = Math.max(1, Math.floor(Math.min(maxW, maxH * 0.75)))
 
-  return {
-    cols: bestCols,
-    rows: bestRows,
-    cardWidth: Math.max(1, bestCardWidth),
-    gap,
+    // Prefer the largest photos within a 2:1 grid. If no full grid fits
+    // that shape, choose the least elongated one.
+    const full = cols * rows === count
+    const stretch = Math.max(2, cols / rows, rows / cols)
+    if (best) {
+      const bestFull = best.cols * best.rows === count
+      if (bestFull && !full) continue
+      if (bestFull === full) {
+        if (stretch > bestStretch) continue
+        if (stretch === bestStretch && cardWidth <= best.cardWidth) continue
+      }
+    }
+    best = { cols, rows, cardWidth, gap }
+    bestStretch = stretch
   }
+  return best
 }
 
 function layoutGrid(gridAreaEl: HTMLElement, gridEl: HTMLElement, count: number): void {
@@ -103,6 +108,7 @@ function layoutGrid(gridAreaEl: HTMLElement, gridEl: HTMLElement, count: number)
   gridEl.classList.toggle('dense', layout.cardWidth < 105 || count >= 40)
   gridEl.style.setProperty('--cols', String(layout.cols))
   gridEl.style.setProperty('--card-width', `${layout.cardWidth}px`)
+  gridEl.style.width = `${layout.cols * layout.cardWidth + (layout.cols - 1) * layout.gap}px`
   gridEl.style.gap = `${layout.gap}px`
 }
 
@@ -164,19 +170,13 @@ function buildBoard(root: HTMLElement, flip: (index: number) => void, pause: () 
   gridEl.className = 'grid'
   gridAreaEl.appendChild(gridEl)
 
-  const legend = document.createElement('footer')
-  legend.className = 'legend'
-  const hints = document.createElement('span')
-  hints.className = 'controls'
-  hints.innerHTML = `
-    <span><kbd>D-Pad / Stick</kbd> Move</span><span><kbd class="key-a">A</kbd> Flip</span>
-    <span><kbd class="key-y">Y</kbd> How to Play</span><span><kbd class="key-x">X</kbd> Music</span>
-    <span><kbd>RB</kbd> Skip Song</span>`
   const pauseBtn = document.createElement('button')
   pauseBtn.type = 'button'
-  pauseBtn.className = 'secondary'
-  pauseBtn.textContent = 'Start · Menu'
-  legend.append(hints, pauseBtn)
+  pauseBtn.className = 'secondary board-pause'
+  pauseBtn.setAttribute('aria-label', 'Pause game')
+  pauseBtn.title = 'Pause game (Start or P)'
+  pauseBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg>'
+  indicators.append(pauseBtn)
 
   // Keep the cap notice independent of simultaneous gift and steal feedback.
   const capToast = document.createElement('div')
@@ -184,7 +184,7 @@ function buildBoard(root: HTMLElement, flip: (index: number) => void, pause: () 
   capToast.setAttribute('role', 'status')
   capToast.hidden = true
   capToast.innerHTML = '<strong>3 in a Row!</strong><span>Streak maxed — pass the controller next</span>'
-  view.append(hud, gridAreaEl, legend, capToast)
+  view.append(hud, gridAreaEl, capToast)
   root.appendChild(view)
 
   const dom: BoardDom = {
