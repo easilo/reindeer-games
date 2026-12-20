@@ -2,7 +2,7 @@ import { gift, grinch, santa } from '../core/art'
 import { deckBreakdown, effectiveMode, pairCount, pairOptions, randomizeActivePlayers } from '../core/gameState'
 import { createPortrait } from './portraits'
 import { renderPodiumPanel, renderRoundPanel, renderWinPanel as renderResultsWinPanel } from './results'
-import { playerColor } from '../core/types'
+import { DEFAULT_SFX_VOLUME, playerColor } from '../core/types'
 import type { Friend, GameMode, SeriesLength, MusicMode, PanelRenderer, ViewModel } from '../core/types'
 
 function makeButton(label: string, onClick: () => void, secondary = false): HTMLButtonElement {
@@ -346,10 +346,11 @@ function renderRulesPanel(root: HTMLElement, model: ViewModel): void {
 }
 
 function renderMusicPanel(root: HTMLElement, model: ViewModel): void {
-  const { overlay, content, actions } = makeShell('Music & Audio')
+  const { overlay, content, actions, panel } = makeShell('Music & Audio')
+  panel.classList.add('audio-panel')
 
   const trackRow = document.createElement('div')
-  trackRow.className = 'row'
+  trackRow.className = 'row now-playing'
   const trackLabel = document.createElement('span')
   trackLabel.textContent = 'Now Playing'
   const trackValue = document.createElement('strong')
@@ -379,34 +380,48 @@ function renderMusicPanel(root: HTMLElement, model: ViewModel): void {
   })
   modeRow.append(modeLabel, modeSelect)
 
-  const volRow = document.createElement('label')
-  volRow.className = 'row'
-  const volLabel = document.createElement('span')
-  volLabel.textContent = `Volume (${model.config.volume}%)`
-  const volRange = document.createElement('input')
-  volRange.type = 'range'
-  volRange.min = '0'
-  volRange.max = '100'
-  volRange.step = '5'
-  volRange.value = String(model.config.volume)
-  volRange.addEventListener('input', () => {
-    const volume = Number(volRange.value)
-    volLabel.textContent = `Volume (${volume}%)`
-    model.update({ volume })
-  })
-  volRow.append(volLabel, volRange)
-
-  const sfxRow = document.createElement('label')
+  const preview = makeButton('Test Sound', () => model.action('testSound'), true)
+  const sfxRow = document.createElement('div')
   sfxRow.className = 'row'
-  const sfxLabel = document.createElement('span')
-  sfxLabel.textContent = 'Sound Effects'
+  const sfxLabel = document.createElement('label')
   const sfxCheck = document.createElement('input')
   sfxCheck.type = 'checkbox'
   sfxCheck.checked = model.config.sfx
+  sfxLabel.append(sfxCheck, 'Sound Effects')
+  sfxRow.append(sfxLabel, preview)
+
+  function volumeRow(label: string, key: 'volume' | 'sfxVolume', value: number) {
+    const row = document.createElement('label')
+    row.className = 'row volume-row'
+    const range = document.createElement('input')
+    range.type = 'range'
+    range.min = '0'
+    range.max = '100'
+    range.step = '5'
+    range.value = String(value)
+    range.setAttribute('aria-label', label)
+    const level = document.createElement('span')
+    level.textContent = value + '%'
+    range.addEventListener('input', () => {
+      level.textContent = range.value + '%'
+      model.update({ [key]: Number(range.value) })
+      if (key === 'sfxVolume') showMuteState()
+    })
+    row.append(label, range, level)
+    return { row, range }
+  }
+
+  const music = volumeRow('Music volume', 'volume', model.config.volume)
+  const effects = volumeRow('Effects volume', 'sfxVolume', model.config.sfxVolume ?? DEFAULT_SFX_VOLUME)
+  function showMuteState() {
+    effects.range.disabled = !sfxCheck.checked
+    preview.disabled = !sfxCheck.checked || effects.range.value === '0'
+  }
+  showMuteState()
   sfxCheck.addEventListener('change', () => {
     model.update({ sfx: sfxCheck.checked })
+    showMuteState()
   })
-  sfxRow.append(sfxLabel, sfxCheck)
 
   const santaRow = document.createElement('div')
   santaRow.className = 'row'
@@ -423,7 +438,7 @@ function renderMusicPanel(root: HTMLElement, model: ViewModel): void {
     )
   }
 
-  content.append(trackRow, modeRow, volRow, sfxRow, santaRow)
+  content.append(trackRow, modeRow, music.row, sfxRow, effects.row, santaRow)
   if (!model.santa) content.append(makeButton('Upload Santa Audio', () => model.action('addSanta'), true))
 
   actions.append(

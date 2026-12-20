@@ -15,19 +15,14 @@
 }
 
 :root {
-  --bg-center: #da193b;
-  --bg-mid: #a30f28;
-  --bg-edge: #6e0819;
-  --bg-deep: #4a0410;
-
+  --midnight: #06152e;
+  --panel: linear-gradient(145deg, #153f59 0%, #0b2941 55%, #081d35 100%);
+  --overlay: rgb(2 12 31 / 68%);
+  --well: rgb(3 16 37 / 54%);
   --gold: #ffd15c;
   --gold-deep: #f2b429;
   --gold-pale: #fff0be;
   --gold-glow: rgba(255, 209, 92, 0.65);
-
-  --pine: #0f3e2e;
-  --pine-dark: #08281d;
-  --pine-light: #185741;
 
   --cream: #fff9ee;
   --cream-soft: rgba(255, 249, 238, 0.86);
@@ -37,8 +32,8 @@
   --emerald-deep: #126e3b;
   --danger: #ff5a5f;
 
-  --glass: rgba(74, 4, 16, 0.62);
-  --glass-strong: rgba(56, 3, 13, 0.88);
+  --glass: rgb(6 26 50 / 84%);
+  --glass-strong: rgb(7 32 53 / 96%);
   --border-gold: rgba(255, 209, 92, 0.42);
   --border-gold-strong: rgba(255, 209, 92, 0.88);
 
@@ -50,8 +45,8 @@
   --radius-lg: 24px;
   --radius-pill: 999px;
 
-  --shadow-soft: 0 12px 32px rgba(34, 2, 8, 0.45);
-  --shadow-deep: 0 24px 64px rgba(22, 1, 5, 0.68);
+  --shadow-soft: 0 12px 32px rgb(2 10 27 / 45%);
+  --shadow-deep: 0 24px 64px rgb(1 8 25 / 68%);
 }
 
 @media (min-width: 1600px) {
@@ -73,58 +68,19 @@ body {
   overflow: hidden;
   font-family: var(--font-ui);
   color: var(--cream);
-  background: radial-gradient(
-    ellipse 85% 75% at 50% 42%,
-    var(--bg-center) 0%,
-    var(--bg-mid) 52%,
-    var(--bg-edge) 100%
-  );
+  background: var(--midnight);
   user-select: none;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-/* Warm golden bokeh lights along the upper border */
+/* One unscaled snow layer floats in front of both painted backdrops. */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 0;
-  background:
-    radial-gradient(circle 110px at 8% 4%, rgba(255, 214, 102, 0.34), transparent 72%),
-    radial-gradient(circle 80px at 21% 9%, rgba(255, 240, 190, 0.24), transparent 70%),
-    radial-gradient(circle 130px at 36% 2%, rgba(255, 198, 72, 0.28), transparent 74%),
-    radial-gradient(circle 95px at 52% 7%, rgba(255, 232, 160, 0.22), transparent 70%),
-    radial-gradient(circle 125px at 68% 3%, rgba(255, 209, 92, 0.3), transparent 74%),
-    radial-gradient(circle 85px at 83% 8%, rgba(255, 240, 190, 0.24), transparent 70%),
-    radial-gradient(circle 115px at 94% 4%, rgba(255, 200, 74, 0.32), transparent 72%);
-  animation: bokeh-breathe 9s ease-in-out infinite alternate;
-}
-
-/* Subtle festive edge vignette */
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  background: radial-gradient(
-    ellipse 96% 92% at 50% 50%,
-    transparent 62%,
-    rgba(40, 2, 9, 0.45) 100%
-  );
-}
-
-@keyframes bokeh-breathe {
-  0% {
-    opacity: 0.78;
-    transform: translateY(0) scale(1);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(4px) scale(1.02);
-  }
+  background: url('/art/forest.webp') center / 100% 100%;
 }
 
 /* Dual-layer snowfall container */
@@ -151,7 +107,7 @@ body::after {
 
 /* Foreground crisp flakes */
 #snow i:nth-child(odd) {
-  opacity: 0.88;
+  opacity: 0.64;
   box-shadow: 0 0 6px rgba(255, 249, 238, 0.55);
 }
 
@@ -226,7 +182,7 @@ button:disabled {
 }
 
 button.secondary {
-  background: linear-gradient(180deg, rgba(114, 14, 33, 0.88) 0%, rgba(76, 6, 19, 0.94) 100%);
+  background: linear-gradient(#165260, #0b3644);
   color: var(--cream);
   border-color: var(--border-gold);
   box-shadow: 0 6px 18px rgba(28, 2, 7, 0.4), inset 0 1px 0 rgba(255, 240, 190, 0.14);
@@ -234,7 +190,7 @@ button.secondary {
 
 button.secondary:hover:not(:disabled) {
   border-color: var(--gold);
-  background: linear-gradient(180deg, rgba(138, 18, 40, 0.94) 0%, rgba(88, 8, 22, 0.96) 100%);
+  background: linear-gradient(#207278, #104653);
 }
 
 input[type='text'],
@@ -242,7 +198,7 @@ select {
   padding: 11px 16px;
   border-radius: var(--radius-sm);
   border: 2px solid var(--border-gold);
-  background: rgba(46, 4, 12, 0.85);
+  background: var(--well);
   color: var(--cream);
   font-size: 1.08rem;
   font-weight: 500;
@@ -250,7 +206,7 @@ select {
 }
 
 select option {
-  background: #4e0613;
+  background: var(--midnight);
   color: var(--cream);
 }
 
@@ -397,7 +353,6 @@ button:focus:not(.card) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body::before,
   #snow i,
   #toast,
   #toast.santa,
@@ -406,9 +361,7 @@ button:focus:not(.card) {
     animation: none !important;
   }
 
-  #snow {
-    opacity: 0.25;
-  }
+  #snow { display: none; }
 
   button,
   input,

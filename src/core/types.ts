@@ -9,6 +9,8 @@ export type MusicMode = 'carols' | 'mine' | 'off'
 export type GameMode = 'classic' | 'party'
 export type SeriesLength = 1 | 3 | 5
 
+export const DEFAULT_SFX_VOLUME = 70
+
 export interface AppConfig {
   roster: Friend[]
   pairs: number
@@ -18,6 +20,7 @@ export interface AppConfig {
   musicMode: MusicMode
   volume: number
   sfx: boolean
+  sfxVolume?: number
   voice: string
   mode?: GameMode
   series?: SeriesLength
@@ -146,6 +149,9 @@ export interface Feedback {
 
 export type Sound =
   | 'move'
+  | 'select'
+  | 'back'
+  | 'deal'
   | 'flip'
   | 'match'
   | 'streak'
@@ -235,7 +241,7 @@ export interface SeriesState {
 export interface GameAudio {
   configure(config: AppConfig, library: Library): void
   unlock(): void // idempotent on each user interaction
-  play(sound: Sound, streak?: number): void
+  play(sound: Sound, streak?: number, pan?: number): void
   next(): void
   voices(): string[] // ranked voice names
   narrate(lines: string[], highlight: (index: number) => void, done: () => void): void
@@ -249,7 +255,7 @@ export interface PortraitOptions {
   className?: string
 }
 
-// art.ts exports raw inline SVG strings ornament, santa, grinch, gift, crown, and samples: string[].
+// art.ts exports raw inline SVG strings santa, grinch, gift, crown, and samples: string[].
 // Views render into the supplied root. Main owns navigation, persistence and timing.
 export interface UpdateInfo {
   currentVersion: string
@@ -287,6 +293,7 @@ export type Action =
   | 'title'
   | 'exit'
   | 'skip'
+  | 'testSound'
   | 'read'
   | 'addPhotos'
   | 'deletePhoto'

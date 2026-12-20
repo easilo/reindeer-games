@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 200" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="foil" x2=".6" y2="1">
+      <stop stop-color="#fff5bf"/><stop offset=".24" stop-color="#e7a447"/>
+      <stop offset=".5" stop-color="#fff4aa"/><stop offset=".78" stop-color="#e3a046"/>
+      <stop offset="1" stop-color="#ffefa6"/>
+    </linearGradient>
+    <radialGradient id="pine" cy=".32" r=".81">
+      <stop stop-color="#14766c"/><stop offset=".74" stop-color="#094642"/><stop offset="1" stop-color="#052d32"/>
+    </radialGradient>
+    <radialGradient id="glass" cx=".37" cy=".22" r=".8">
+      <stop stop-color="#ff5b48"/><stop offset=".42" stop-color="#dc1c3a"/>
+      <stop offset=".88" stop-color="#930a29"/><stop offset="1" stop-color="#c2102f"/>
+    </radialGradient>
+    <pattern id="weave" width="21" height="21" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <path fill="none" stroke="#b1ffd2" opacity=".07" d="M0 21V0h21M3 21V3h18"/>
+    </pattern>
+    <path id="spark" d="M0-8Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8" fill="#fff2b2"/>
+    <g id="spruce" fill="#e8c274">
+      <path d="M0 0Q15 0 39-12M2 0Q10 1 33 1M17-4l5-10" stroke="#e8c274" fill="none"/>
+      <path d="M5 0Q7-8 14-12Q12-5 5 0M11-2Q13-11 21-15Q20-8 11-2M20-5Q23-13 31-16Q29-10 20-5M26-7Q34-17 42-14Q35-8 26-7M18-4Q27-3 34-6Q27-10 18-4M9 0Q19-5 25 0Q20 3 9 0"/>
+      <circle cx="37" cy="-5" r="2"/>
+    </g>
+    <g id="trim">
+      <path d="M8 55V25Q24 24 24 8H65M85 8H126Q126 24 142 25V55" stroke="#e2bb75" fill="none"/>
+      <path fill="url(#foil)" d="M10 20V10h10q-1 9-10 10m130 0V10h-10q1 9 10 10"/>
+      <use href="#spark" transform="translate(75 9) scale(.75)"/>
+      <use href="#spark" x="25" y="40"/>
+      <use href="#spark" transform="translate(125 40) scale(.8)"/>
+      <use href="#spark" transform="translate(115 55) scale(.45)"/>
+      <use href="#spark" transform="translate(35 55) scale(.45)"/>
+    </g>
+  </defs>
+  <rect width="150" height="200" rx="14" fill="url(#foil)"/>
+  <rect x="2.5" y="2.5" width="145" height="195" rx="12" fill="url(#pine)"/>
+  <rect x="4" y="4" width="142" height="192" rx="10" fill="url(#weave)"/>
+  <use href="#trim"/><use href="#trim" transform="rotate(180 75 100)"/>
+  <path d="M8 51v98M142 51v98M75 19v22" stroke="#e2bb75"/>
+  <use href="#spruce" transform="translate(78 173)"/>
+  <use href="#spruce" transform="translate(72 173) scale(-1 1)"/>
+  <use href="#spark" x="75" y="173"/>
+  <circle cx="75" cy="46" r="6" fill="none" stroke="#ffdc83" stroke-width="3"/>
+  <rect x="62" y="48" width="26" height="15" rx="4" fill="url(#foil)"/>
+  <path d="M67 52v6m5-6v6m6-6v6m5-6v6" stroke="#9a510f" stroke-width="2"/>
+  <circle cx="75" cy="111" r="50" fill="#011b26" opacity=".5"/>
+  <circle cx="75" cy="106" r="50" fill="url(#glass)" stroke="url(#foil)" stroke-width="3"/>
+  <path d="M35 85Q46 61 71 61Q44 72 35 85" fill="#ffd6a8" opacity=".7"/>
+  <path d="M31 83Q75 67 119 83M31 129Q75 145 119 129" fill="none" stroke="#ffd57b" stroke-width="1.5"/>
+  <path d="M42 139Q75 158 108 139Q75 166 42 139" fill="#ff854a" opacity=".52"/>
+  <use href="#spark" x="40" y="80"/>
+  <use href="#spark" transform="translate(109 133) scale(.72)"/>
+</svg>

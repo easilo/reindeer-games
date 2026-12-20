@@ -71,6 +71,7 @@ struct AppConfig {
     music_mode: String,
     volume: u8,
     sfx: bool,
+    sfx_volume: u8,
     voice: String,
     #[serde(default = "default_mode")]
     mode: String,
@@ -96,6 +97,7 @@ impl Default for AppConfig {
             music_mode: "carols".into(),
             volume: 35,
             sfx: true,
+            sfx_volume: 70,
             voice: String::new(),
             mode: default_mode(),
             series: default_series(),
@@ -453,8 +455,19 @@ mod tests {
         assert_eq!(json["musicMode"], "carols");
         assert_eq!(json["roster"][1]["active"], true);
         assert_eq!(json["volume"], 35);
+        assert_eq!(json["sfxVolume"], 70);
         assert_eq!(json["mode"], "classic");
         assert_eq!(json["series"], 1);
+    }
+
+    #[test]
+    fn effects_volume_round_trips_independently_of_music_and_mute() {
+        let raw = r#"{"volume": 25, "sfx": false, "sfxVolume": 55}"#;
+        let config: AppConfig = serde_json::from_str(raw).unwrap();
+        let json = serde_json::to_value(config).unwrap();
+        assert_eq!(json["sfxVolume"], 55);
+        assert_eq!(json["sfx"], false);
+        assert_eq!(json["volume"], 25);
     }
 
     #[test]
@@ -483,6 +496,8 @@ mod tests {
         assert!(!config.roster[1].active);
         assert_eq!(config.pairs, 8);
         assert_eq!(config.timer, 15);
+        assert_eq!(config.sfx_volume, 70);
+        assert!(!config.sfx);
         assert!(!config.special);
         assert_eq!(config.reveal, 3);
         assert_eq!(config.mode, "classic");

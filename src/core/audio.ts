@@ -1,51 +1,7 @@
 import type { AppConfig, GameAudio, Library, MediaFile, MusicMode, Sound } from './types'
-
-interface Carol {
-  name: string
-  bpm: number
-  n: string
-}
-
-const CAROLS: Carol[] = [
-  {
-    name: 'Jingle Bells',
-    bpm: 200,
-    n: 'E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:.5 E4:4 F4:1 F4:1 F4:1.5 F4:.5 F4:1 E4:1 E4:1 E4:.5 E4:.5 E4:1 D4:1 D4:1 E4:1 D4:2 G4:2 E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:.5 E4:4 F4:1 F4:1 F4:1.5 F4:.5 F4:1 E4:1 E4:1 E4:.5 E4:.5 G4:1 G4:1 F4:1 D4:1 C4:4',
-  },
-  {
-    name: 'We Wish You a Merry Christmas',
-    bpm: 170,
-    n: 'D4:1 G4:1 G4:.5 A4:.5 G4:.5 F#4:.5 E4:1 E4:1 E4:1 A4:1 A4:.5 B4:.5 A4:.5 G4:.5 F#4:1 D4:1 D4:1 B4:1 B4:.5 C5:.5 B4:.5 A4:.5 G4:1 E4:1 D4:.5 D4:.5 E4:1 A4:1 F#4:1 G4:3',
-  },
-  {
-    name: 'Deck the Halls',
-    bpm: 180,
-    n: 'G4:1.5 F4:.5 E4:1 D4:1 C4:1 D4:1 E4:1 C4:1 D4:.5 E4:.5 F4:.5 D4:.5 E4:1.5 D4:.5 C4:1 B3:1 C4:2 G4:1.5 F4:.5 E4:1 D4:1 C4:1 D4:1 E4:1 C4:1 D4:.5 E4:.5 F4:.5 D4:.5 E4:1.5 D4:.5 C4:1 B3:1 C4:2 D4:1.5 E4:.5 F4:1 D4:1 E4:1.5 F4:.5 G4:1 D4:1 E4:.5 F#4:.5 G4:1 A4:.5 B4:.5 C5:1 B4:1 A4:1 G4:2 G4:1.5 F4:.5 E4:1 D4:1 C4:1 D4:1 E4:1 C4:1 A4:.5 A4:.5 A4:.5 A4:.5 G4:1.5 F4:.5 E4:1 D4:1 C4:2',
-  },
-]
-
-const SEMI: Record<string, number> = {
-  C: 0,
-  'C#': 1,
-  D: 2,
-  'D#': 3,
-  E: 4,
-  F: 5,
-  'F#': 6,
-  G: 7,
-  'G#': 8,
-  A: 9,
-  'A#': 10,
-  B: 11,
-}
-
-function hz(note: string): number {
-  const m = note.match(/^([A-G]#?)(\d)$/)
-  if (!m) return 440
-  const semi = SEMI[m[1]] ?? 0
-  const oct = Number(m[2])
-  return 440 * Math.pow(2, (semi + 12 * (oct + 1) - 69) / 12)
-}
+import { DEFAULT_SFX_VOLUME } from './types'
+import { CAROLS, carolVoices } from './carols'
+import { instrument } from './synth'
 
 function rankVoice(v: SpeechSynthesisVoice): number {
   const n = v.name
@@ -99,12 +55,14 @@ export function createAudio(onTrack: (name: string) => void): GameAudio {
   let mode: MusicMode = 'carols'
   let volume = 35
   let sfxEnabled = true
+  let sfxVolume = DEFAULT_SFX_VOLUME
   let preferredVoice = ''
   let songs: MediaFile[] = []
   let santaFile: MediaFile | null = null
 
   let unlocked = false
   let ducked = false
+  let accentTimer: ReturnType<typeof setTimeout> | null = null
   let lastTrack = ''
 
   let ac: AudioContext | null = null
@@ -114,7 +72,9 @@ export function createAudio(onTrack: (name: string) => void): GameAudio {
   // Carols sequencer state
   let carolTimer: ReturnType<typeof setInterval> | null = null
   let carolOn = false
-  let cq = { song: Math.floor(Math.random() * CAROLS.length), i: 0, next: 0, beat: 0 }
+  const cq = { song: Math.floor(Math.random() * CAROLS.length), i: 0, start: 0 }
+  let carolBus: GainNode | null = null
+  let playNote: ReturnType<typeof carolVoices> | null = null
 
   // Playlist player state
   const songPlayer = new Audio()
@@ -135,11 +95,23 @@ export function createAudio(onTrack: (name: string) => void): GameAudio {
   }
 
   function carolGainTarget(): number {
-    return (ducked ? 0.03 : 0.18) * vol()
+    return (ducked ? .03 : accentTimer !== null ? .09 : .18) * vol()
   }
 
   function songVolumeTarget(): number {
-    return clamp01(vol() * (ducked ? 0.2 : 1))
+    return vol() * (ducked ? .2 : accentTimer !== null ? .5 : 1)
+  }
+
+  function effectsLevel(): number {
+    // 70% keeps the original effects level of 0.28 for existing players.
+    return sfxEnabled ? .4 * clamp01(sfxVolume / 100) : 0
+  }
+
+  function effectsBus(ctx: AudioContext) {
+    const bus = ctx.createGain()
+    bus.gain.value = effectsLevel()
+    bus.connect(ctx.destination)
+    return bus
   }
 
   function emitTrack(name: string): void {
@@ -170,9 +142,7 @@ export function createAudio(onTrack: (name: string) => void): GameAudio {
         musicGain.gain.value = carolOn ? carolGainTarget() : 0
         musicGain.connect(ac.destination)
 
-        sfxGain = ac.createGain()
-        sfxGain.gain.value = 0.28
-        sfxGain.connect(ac.destination)
+        sfxGain = effectsBus(ac)
       } catch {
         ac = null
         musicGain = null
@@ -208,104 +178,71 @@ export function createAudio(onTrack: (name: string) => void): GameAudio {
     applyMusicVolume(true)
   }
 
-  // ---- Carols Web Audio synth ----
-  function bell(f: number, t: number, d: number): void {
-    if (!ac || !musicGain) return
-    const partials: readonly [number, number][] = [
-      [1, 1],
-      [2, 0.25],
-      [3, 0.08],
-    ]
-    const decay = Math.max(0.35, d * 1.6)
-    const stopAt = Math.max(0.4, d * 1.7)
-    for (const [mul, amp] of partials) {
-      const o = ac.createOscillator()
-      const g = ac.createGain()
-      o.type = 'sine'
-      o.frequency.value = f * mul
-      g.gain.setValueAtTime(0, t)
-      g.gain.linearRampToValueAtTime(amp, t + 0.015)
-      g.gain.exponentialRampToValueAtTime(0.001, t + decay)
-      o.connect(g)
-      g.connect(musicGain)
-      o.start(t)
-      o.stop(t + stopAt)
-    }
+  // Lower either music source briefly so a player can hear a pass or victory.
+  // Narration always takes priority, even if the fanfare ends while Santa reads.
+  function softenMusic(ms: number) {
+    if (accentTimer !== null) clearTimeout(accentTimer)
+    accentTimer = setTimeout(() => {
+      accentTimer = null
+      applyMusicVolume(true)
+    }, ms)
+    applyMusicVolume(true)
   }
 
-  function bassNote(f: number, t: number, d: number): void {
+  // One bus per performance keeps queued notes from returning on a quick skip
+  // or a switch back from a custom playlist.
+  function fadeTrack() {
+    if (ac && carolBus) carolBus.gain.setTargetAtTime(0, ac.currentTime, .018)
+    carolBus = null
+    playNote = null
+  }
+
+  function cueCarol() {
     if (!ac || !musicGain) return
-    const o = ac.createOscillator()
-    const g = ac.createGain()
-    o.type = 'triangle'
-    o.frequency.value = f / 4
-    g.gain.setValueAtTime(0, t)
-    g.gain.linearRampToValueAtTime(0.35, t + 0.02)
-    g.gain.exponentialRampToValueAtTime(0.001, t + Math.max(0.05, d * 0.95))
-    o.connect(g)
-    g.connect(musicGain)
-    o.start(t)
-    o.stop(t + d)
+    fadeTrack()
+    carolBus = ac.createGain()
+    carolBus.connect(musicGain)
+    playNote = carolVoices(ac, carolBus)
+    cq.i = 0
+    cq.start = ac.currentTime + .1
+    emitTrack(currentTrackName())
   }
 
   function schedCarols(): void {
-    if (!carolOn || !ac) return
-    while (cq.next < ac.currentTime + 0.4) {
-      const c = CAROLS[cq.song]
-      const notes = c.n.split(' ')
-      const spb = 60 / c.bpm
-      if (cq.i >= notes.length) {
+    if (!carolOn || !ac || !playNote) return
+    const { notes, duration } = CAROLS[cq.song]
+    const now = ac.currentTime
+    if (cq.i === notes.length) {
+      if (now >= cq.start + duration + .8) {
         cq.song = (cq.song + 1) % CAROLS.length
-        cq.i = 0
-        cq.beat = 0
-        cq.next += spb * 3
-        emitTrack(currentTrackName())
-        continue
+        cueCarol()
       }
-      const [n, bStr] = notes[cq.i].split(':')
-      const b = Number(bStr)
-      const d = b * spb
-      const f = hz(n)
-      bell(f, cq.next, d)
-      if (Math.abs(cq.beat % 2) < 1e-6) {
-        bassNote(hz(n.replace(/\d/, '4')), cq.next, Math.min(d * 2, spb * 2))
-      }
-      cq.beat += b
-      cq.next += d
-      cq.i++
+      return
+    }
+    // Resume on the next unsounded beat after a suspended or throttled window.
+    // Never fire a backlog of notes at the same instant.
+    if (cq.start + notes[cq.i].offset < now - .08) cq.start = now + .03 - notes[cq.i].offset
+    while (cq.i < notes.length && cq.start + notes[cq.i].offset < now + .28) {
+      const note = notes[cq.i++]
+      playNote(note, cq.start + note.offset)
     }
   }
 
   function startCarols(): void {
-    if (carolOn) return
-    const ctx = ensureAC()
-    if (!ctx) return
+    if (carolOn || !ensureAC()) return
     carolOn = true
-    cq = {
-      song: cq.song % CAROLS.length,
-      i: 0,
-      next: ctx.currentTime + 0.15,
-      beat: 0,
-    }
+    cueCarol()
     applyMusicVolume(false)
-    emitTrack(currentTrackName())
-    if (carolTimer !== null) clearInterval(carolTimer)
+    schedCarols()
     carolTimer = setInterval(schedCarols, 80)
   }
 
   function stopCarols(): void {
     carolOn = false
-    if (carolTimer !== null) {
-      clearInterval(carolTimer)
-      carolTimer = null
-    }
-    if (musicGain && ac) {
-      try {
-        musicGain.gain.setTargetAtTime(0, ac.currentTime, 0.05)
-      } catch {
-        musicGain.gain.value = 0
-      }
-    }
+    if (carolTimer !== null) clearInterval(carolTimer)
+    carolTimer = null
+    fadeTrack()
+    if (musicGain && ac) musicGain.gain.setTargetAtTime(0, ac.currentTime, .05)
   }
 
   // ---- Playlist player ----
@@ -382,89 +319,71 @@ export function createAudio(onTrack: (name: string) => void): GameAudio {
   }
 
   // ---- Procedural UI & Gameplay SFX ----
-  function tone(
-    type: OscillatorType,
-    freq: number,
-    start: number,
-    dur: number,
-    gainPeak: number,
-    endFreq?: number,
-  ): void {
-    if (!ac || !sfxGain) return
-    const o = ac.createOscillator()
-    const g = ac.createGain()
-    o.type = type
-    o.frequency.setValueAtTime(freq, start)
-    if (endFreq !== undefined) {
-      o.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), start + dur)
-    }
-    g.gain.setValueAtTime(0.0001, start)
-    g.gain.linearRampToValueAtTime(gainPeak, start + Math.min(0.012, dur * 0.25))
-    g.gain.exponentialRampToValueAtTime(0.0001, start + dur)
-    o.connect(g)
-    g.connect(sfxGain)
-    o.start(start)
-    o.stop(start + dur + 0.02)
-  }
-
-  function chime(f: number, start: number, duration: number, peak = 0.32): void {
-    tone('sine', f, start, duration, peak)
-    // A short, slightly inharmonic overtone gives the strike a metallic edge.
-    tone('sine', f * 2.76, start, duration * 0.38, peak * 0.24)
-  }
-
-  function play(sound: Sound, streak = 1): void {
-    if (!sfxEnabled) return
+  let lastMove = -Infinity
+  let alternate = false
+  function play(sound: Sound, streak = 1, pan = 0): void {
+    if (!effectsLevel()) return
     const ctx = ensureAC()
     if (!ctx || !sfxGain) return
     const t = ctx.currentTime
+    if (sound === 'move' && t - lastMove < .05) return
+    const { tone, brush, chime } = instrument(ctx, sfxGain, pan)
 
     switch (sound) {
-      case 'move': {
-        // Soft sleigh-chime tick
-        tone('sine', 1175, t, 0.045, 0.22)
-        tone('sine', 2350, t, 0.035, 0.08)
+      case 'move':
+        lastMove = t
+        alternate = !alternate
+        tone('sine', alternate ? 587 : 659, t, .085, .24, 460, .003)
+        tone('sine', 1380, t, .04, .055)
         break
-      }
-      case 'flip': {
-        // Crisp card flip snap
-        tone('triangle', 260, t, 0.075, 0.35, 540)
-        tone('sine', 780, t + 0.02, 0.05, 0.14, 960)
+      case 'select':
+        chime(659, t, .13, .24)
+        chime(988, t + .065, .25, .21)
         break
-      }
-      case 'match': {
-        // Warm 2-note holiday chime
-        tone('sine', 523.25, t, 0.22, 0.4)
-        tone('sine', 1046.5, t, 0.18, 0.12)
-        tone('sine', 783.99, t + 0.11, 0.34, 0.45)
-        tone('sine', 1567.98, t + 0.11, 0.26, 0.14)
+      case 'back':
+        tone('triangle', 523, t, .15, .25)
+        tone('sine', 392, t + .065, .18, .22)
         break
-      }
+      case 'deal':
+        for (let i = 0; i < 5; i++) {
+          const at = t + .046 * i
+          const edge = instrument(ctx, sfxGain, (i - 2) * .25)
+          edge.brush(3600, 700, at, .125, .33)
+          edge.tone('triangle', 300 + i * 32, at + .04, .09, .17, 165)
+        }
+        break
+      case 'flip':
+        // A paper sweep, a brighter edge and a low tap as the card lands.
+        brush(850, 4500, t, .16, .43, .035)
+        brush(4100, 1400, t + .062, .095, .23)
+        tone('triangle', 420, t, .09, .21, 630)
+        tone('sine', 235, t + .11, .14, .36, 105)
+        break
+      case 'match':
       case 'streak': {
-        // Rising pitch arpeggio scaled by streak count
-        const s = Math.max(1, Math.min(3, streak))
-        const baseSemis = s === 1 ? [0, 4, 7] : s === 2 ? [2, 6, 9, 14] : [4, 8, 11, 16, 19]
-        baseSemis.forEach((semi, idx) => {
-          const f = 523.25 * Math.pow(2, semi / 12)
-          const st = t + idx * 0.075
-          tone('sine', f, st, 0.28, 0.38)
-          tone('sine', f * 2, st, 0.2, 0.1)
+        const notes = sound === 'match' ? [523, 784, 1047]
+          : streak >= 3 ? [659, 784, 988, 1175, 1319, 1568] : [587, 740, 880, 1175]
+        tone('triangle', notes[0] / 2, t, .65, .29)
+        notes.forEach((f, i) => {
+          const last = i === notes.length - 1
+          chime(f, t + i * .085, last ? .78 : .42, last ? .4 : .32)
         })
+        if (streak >= 3) brush(3800, 7400, t + .24, .58, .12, .14)
         break
       }
-      case 'miss': {
-        // Gentle low wooden thud
-        tone('triangle', 220, t, 0.14, 0.4, 175)
-        tone('triangle', 165, t + 0.11, 0.2, 0.35, 130)
+      case 'miss':
+        // A falling wooden interval, deliberately softer than a match.
+        tone('triangle', 330, t, .21, .31, 294)
+        tone('sine', 220, t + .14, .33, .34, 196)
+        brush(1200, 600, t + .14, .075, .24)
         break
-      }
       case 'santa': {
         const notes = [523, 784, 659, 1047, 1319, 1568]
         tone('triangle', 262, t, 0.52, 0.28)
         notes.forEach((f, idx) => {
           const st = t + idx * 0.055
           chime(f, st, 0.36)
-          tone('sine', f * 2.01, st, 0.18, 0.1)
+          if (idx % 2 === 0) brush(4500, 7100, st, .12, .13)
         })
         break
       }
@@ -475,15 +394,18 @@ export function createAudio(onTrack: (name: string) => void): GameAudio {
           const last = idx === notes.length - 1
           const dur = last ? 0.37 : 0.12
           tone('triangle', f, st, dur, 0.65, last ? 65 : f * 0.95)
-          tone('sawtooth', f * 2, st, dur, 0.13, last ? 130 : f * 2.1)
+          tone('triangle', f * 2.01, st, dur, 0.17, last ? 130 : f * 2.1)
         })
         break
       }
       case 'unwrap':
+        brush(1200, 5200, t, .24, .42, .05)
+        brush(5500, 950, t + .11, .18, .29)
         tone('triangle', 330, t, 0.12, 0.22, 1320)
         ;[659, 784, 1047, 1568].forEach((f, i) => chime(f, t + i * 0.04, 0.18))
         break
       case 'gift':
+        brush(1200, 3600, t, .32, .35, .08)
         ;[392, 587, 880, 1175, 1760].forEach((f, i) => chime(f, t + i * 0.07, 0.4))
         break
       case 'gift_good':
@@ -497,6 +419,7 @@ export function createAudio(onTrack: (name: string) => void): GameAudio {
         tone('triangle', 466, t + 0.21, 0.3, 0.42, 233)
         break
       case 'snowstorm':
+        brush(480, 3400, t, .82, .45, .24)
         ;[2093, 1568, 1175, 880, 1175, 1568, 2093, 1760, 1319, 988].forEach((f, i) => {
           const start = t + i * 0.052
           chime(f, start, 0.26, 0.18)
@@ -512,6 +435,8 @@ export function createAudio(onTrack: (name: string) => void): GameAudio {
       case 'round_win':
       case 'trophy': {
         const grand = sound === 'trophy'
+        softenMusic(grand ? 1950 : 780)
+        brush(3800, 7600, t, .58, .18)
         const melody = grand ? [392, 523, 659, 784, 659, 784, 988, 1047] : [523, 659, 784, 1047]
         melody.forEach((f, i) => {
           const start = t + i * (grand ? 0.15 : 0.11)
@@ -529,17 +454,21 @@ export function createAudio(onTrack: (name: string) => void): GameAudio {
       }
       case 'tick': {
         // A bright, paired sleigh bell that cuts through the carols.
-        chime(1319, t, .19, .52)
-        chime(1976, t + .045, .14, .26)
+        brush(5600, 3800, t, .13, .18)
+        chime(1175, t, .21, .38)
+        chime(1760, t + .045, .16, .2)
         break
       }
       case 'handoff': {
+        softenMusic(820)
         // Three quick bell strikes resolving into a warm Christmas chord.
         ;[784, 988, 1175].forEach((f, i) => chime(f, t + i * .105, .32, .36))
         ;[523, 784, 1047].forEach(f => chime(f, t + .36, .68, .23))
         break
       }
       case 'win': {
+        softenMusic(1250)
+        brush(4200, 8000, t + .28, .65, .16)
         // Triumphant holiday victory fanfare
         const melody: readonly [number, number, number][] = [
           [523.25, 0, 0.16],
@@ -696,7 +625,20 @@ export function createAudio(onTrack: (name: string) => void): GameAudio {
 
     mode = config.musicMode
     volume = config.volume
+    const oldLevel = effectsLevel()
     sfxEnabled = config.sfx
+    sfxVolume = config.sfxVolume ?? DEFAULT_SFX_VOLUME
+    const level = effectsLevel()
+    if (ac && sfxGain && level !== oldLevel) {
+      // An unmute must not bring back scheduled notes from a previous fanfare.
+      if (oldLevel === 0) sfxGain = effectsBus(ac)
+      else sfxGain.gain.setTargetAtTime(level, ac.currentTime, .01)
+      if (level === 0 && accentTimer !== null) {
+        clearTimeout(accentTimer)
+        accentTimer = null
+        applyMusicVolume(true)
+      }
+    }
     preferredVoice = config.voice
     santaFile = library.santa
     songs = library.music.slice()
@@ -707,7 +649,7 @@ export function createAudio(onTrack: (name: string) => void): GameAudio {
     const volumeChanged = prevVolume !== volume
 
     if (volumeChanged) {
-      applyMusicVolume(false)
+      applyMusicVolume(true)
     }
 
     if (modeChanged) {
@@ -778,12 +720,12 @@ export function createAudio(onTrack: (name: string) => void): GameAudio {
       playSongAt(songIdx + 1)
     } else if (mode === 'carols') {
       cq.song = (cq.song + 1) % CAROLS.length
-      cq.i = 0
-      cq.beat = 0
-      if (ac) {
-        cq.next = ac.currentTime + 0.2
+      if (carolOn) {
+        cueCarol()
+        schedCarols()
+      } else {
+        emitTrack(CAROLS[cq.song].name)
       }
-      emitTrack(CAROLS[cq.song].name)
     }
   }
 

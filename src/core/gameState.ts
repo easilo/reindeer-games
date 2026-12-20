@@ -238,7 +238,7 @@ export function flip(game: GameState, index: number): GameEvent[] {
   const first = game.deck[game.open[0]]
   if (first.id !== card.id) {
     doubledMatchAward.delete(game)
-    return [...events, { sound: 'miss' }]
+    return events
   }
 
   const actor = game.cur
@@ -260,7 +260,6 @@ export function flip(game: GameState, index: number): GameEvent[] {
   if (isFirstAttempt) game.stats[actor].luckyElves++
 
   game.message = 'Match! ' + game.players[actor] + ' goes again'
-  events.push({ sound: game.streak > 1 ? 'streak' : 'match', streak: game.streak })
   return events
 }
 
@@ -360,6 +359,7 @@ function transition(game: GameState, events: GameEvent[], random: Random) {
   const name = game.players[game.cur]
   switch (game.phase) {
     case 'peek':
+      events.push({ sound: 'deal' })
       game.phase = 'closing'
       game.remaining = 500
       game.message = 'Ready?'
@@ -372,10 +372,16 @@ function transition(game: GameState, events: GameEvent[], random: Random) {
       game.stats[game.cur].timeouts++
       pass(game, 'Time’s up!', random)
       break
-    case 'flip':
+    case 'flip': {
+      // Let the paper turn finish before the reveal cue, even across a pause.
+      const matched = game.deck[game.open[0]].owner !== null
+      events.push(matched
+        ? { sound: game.streak > 1 ? 'streak' : 'match', streak: game.streak }
+        : { sound: 'miss' })
       game.phase = 'zoom'
-      game.remaining = game.deck[game.open[0]].owner !== null ? 1650 : game.reveal * 1000
+      game.remaining = matched ? 1650 : game.reveal * 1000
       break
+    }
     case 'zoom': {
       const first = game.deck[game.open[0]]
       if (first.owner === null) {

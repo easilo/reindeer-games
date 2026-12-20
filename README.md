@@ -4,7 +4,7 @@ Turn your friends’ photos into a Christmas memory game for the living room. Pl
 
 The game runs offline. It includes an illustrated deck, Christmas carols, and Santa’s spoken instructions, so you can play before adding any photos.
 
-![Friendsmas Game title screen with a Christmas tree and the Play, Players, Photos, Rules, and Music menus](docs/screenshots/title.png)
+![Friendsmas Game menu beside a decorated tree in a snowy village](docs/screenshots/title.png)
 
 ## Start a game
 
@@ -14,7 +14,7 @@ The game runs offline. It includes an illustrated deck, Christmas carols, and Sa
 4. Choose **Rules** to set the mode, board size, turn timer, reveal delay, and number of rounds.
 5. Select **Play**. Everyone gets five seconds to study the board before the cards turn over.
 
-![Five-second sneak peek showing 18 face-up cards, including Santa, the Grinch, and Mystery Presents](docs/screenshots/board.png)
+![Riley has found one of 12 pairs. The gold pointer marks card 12 and one streak star is lit.](docs/screenshots/board.png)
 
 ## How to win
 
@@ -47,7 +47,9 @@ After a miss, a timeout, or three consecutive matches, pass the controller. The 
 
 ## Make it yours
 
-Add photos and portraits from the menus, or choose your own playlist under **Music**. The release build stores `config.json` and the `photos/`, `avatars/`, `music/`, and `audio/` folders beside the executable. Copy the whole folder to take your setup to another PC.
+Open **Music** to choose a playlist and adjust **Music volume** and **Effects volume** separately. Select **Test Sound** to hear the match chime at the current level. Switching off **Sound Effects** keeps your volume setting for next time.
+
+Add photos and portraits from the menus. The release build stores `config.json` and the `photos/`, `avatars/`, `music/`, and `audio/` folders beside the executable. Copy the whole folder to take your setup to another PC.
 
 The game accepts JPG, JPEG, PNG, WebP, and GIF images, plus MP3, M4A, WAV, and OGG audio. It respects the Windows reduced-motion setting.
 

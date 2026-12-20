@@ -7,6 +7,7 @@ import './styles/party.css'
 import './styles/results.css'
 import { bridge } from './core/bridge'
 import { createAudio } from './core/audio'
+import { DEFAULT_SFX_VOLUME } from './core/types'
 import { connectController, focusAt } from './core/controller'
 import {
   advance,
@@ -247,9 +248,9 @@ function stopReading() {
   setSpeaking(false)
 }
 
-function effects(events: GameEvent[]) {
+function effects(events: GameEvent[], pan = 0) {
   for (const event of events) {
-    if ('sound' in event) audio.play(event.sound, event.streak)
+    if ('sound' in event) audio.play(event.sound, event.streak, pan)
     else showFeedback(toast, event.feedback)
   }
 }
@@ -271,7 +272,10 @@ function pick(index: number) {
   const before = game.scores[actor]
   const events = flip(game, index)
   if (events.length) {
-    effects(events)
+    // Keep flips near their physical location without losing them on a mono TV.
+    const card = app.querySelector(`.card[data-index="${index}"]`)?.getBoundingClientRect()
+    const pan = card ? (card.left + card.width / 2) / window.innerWidth - .5 : 0
+    effects(events, pan)
     drawBoard()
     const award = game.scores[actor] - before
     if (award > 0) spawnScoreDelta(actor, '+' + award + (award > game.streak ? ' ×2' : ''))
@@ -313,6 +317,7 @@ function draw(index = 0) {
 
 function open(panel: Panel) {
   stopReading()
+  if (panel !== 'win' && panel !== 'round' && panel !== 'podium') audio.play('select')
   const root = surface()
   const index = activeControlIndex(root)
   panels.push({ panel, returnIndex: index })
@@ -371,6 +376,7 @@ function back() {
   }
   if (panel === 'avatar') avatarTargetId = null
   stopReading()
+  audio.play('back')
   draw(panels.pop()!.returnIndex)
 }
 
@@ -722,6 +728,7 @@ function action(command: Action, arg?: string) {
       audio.next()
       if (config.musicMode !== 'off' && track) notice('Now Playing', track)
       return
+    case 'testSound': return audio.play('match')
     case 'read':
       if (speaking) return stopReading()
       setSpeaking(true)
@@ -732,6 +739,8 @@ function action(command: Action, arg?: string) {
 
 function handleRoundWon() {
   if (!game) return
+  // The final pair's bonus can otherwise cover the winner or podium heading.
+  toast.hidden = true
   if (series) {
     const result = recordRound(series, game)
     series = result.series
@@ -790,6 +799,7 @@ function tick(now: number) {
       if (!first) audio.play('handoff')
       showTurnBanner(turnBanner, active.profiles[active.cur], reason, first, () => {
         if (current() || game !== active || busy) return
+        audio.play('select')
         hideTurnBanner(turnBanner)
         active.handoff = undefined
         active.paused = false
@@ -840,6 +850,7 @@ async function init() {
   if (config.mode !== 'party') config.mode = 'classic'
   if (config.series !== 3 && config.series !== 5) config.series = 1
   config.volume = Math.min(100, config.volume)
+  config.sfxVolume = Math.min(100, config.sfxVolume ?? DEFAULT_SFX_VOLUME)
   const activeCount = config.roster.filter(p => p.active).length
   config.pairs = pairCount(library.photos.length, config.pairs, activeCount, config.special, config.mode) || 12
   if (config.musicMode !== 'off') rememberedMode = config.musicMode

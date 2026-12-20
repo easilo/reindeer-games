@@ -1,5 +1,5 @@
 import { createPortrait } from './portraits'
-import { gift, grinch, ornament, samples, santa } from '../core/art'
+import { gift, grinch, samples, santa } from '../core/art'
 import { playerColor } from '../core/types'
 import type { BoardRenderer, Card, GameState } from '../core/types'
 
@@ -25,6 +25,7 @@ interface BoardDom {
   cards: HTMLButtonElement[]
   pills: PlayerPillDom[]
   roundEl: HTMLSpanElement
+  progressEl: HTMLSpanElement
   deckRevision?: number
   contentKeys: string[]
   deck?: Card[]
@@ -127,6 +128,7 @@ function buildBoard(root: HTMLElement, flip: (index: number) => void, pause: () 
   const streakPips: HTMLElement[] = []
   for (let i = 0; i < 3; i++) {
     const pip = document.createElement('i')
+    pip.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.2 6.5 7.2 1-5.2 5.1 1.2 7.1-6.4-3.3-6.4 3.3 1.2-7.1-5.2-5.1 7.2-1Z"/></svg>'
     streakPips.push(pip)
     streakEl.appendChild(pip)
   }
@@ -148,7 +150,12 @@ function buildBoard(root: HTMLElement, flip: (index: number) => void, pause: () 
   center.className = 'hud-center'
   const roundEl = document.createElement('span')
   roundEl.className = 'round-badge'
-  center.append(roundEl, messageEl)
+  const progressEl = document.createElement('span')
+  progressEl.className = 'pair-progress'
+  const status = document.createElement('div')
+  status.className = 'board-status'
+  status.append(roundEl, progressEl)
+  center.append(status, messageEl)
   hud.append(scoresEl, center, indicators)
 
   const gridAreaEl = document.createElement('section')
@@ -160,7 +167,11 @@ function buildBoard(root: HTMLElement, flip: (index: number) => void, pause: () 
   const legend = document.createElement('footer')
   legend.className = 'legend'
   const hints = document.createElement('span')
-  hints.innerHTML = '<kbd>D-Pad / Stick</kbd> Move　 <kbd>A</kbd> Flip　 <kbd>Y</kbd> How to Play　 <kbd>X</kbd> Music　 <kbd>RB</kbd> Skip Song'
+  hints.className = 'controls'
+  hints.innerHTML = `
+    <span><kbd>D-Pad / Stick</kbd> Move</span><span><kbd class="key-a">A</kbd> Flip</span>
+    <span><kbd class="key-y">Y</kbd> How to Play</span><span><kbd class="key-x">X</kbd> Music</span>
+    <span><kbd>RB</kbd> Skip Song</span>`
   const pauseBtn = document.createElement('button')
   pauseBtn.type = 'button'
   pauseBtn.className = 'secondary'
@@ -191,6 +202,7 @@ function buildBoard(root: HTMLElement, flip: (index: number) => void, pause: () 
     cards: [],
     pills: [],
     roundEl,
+    progressEl,
     contentKeys: [],
     onFlip: flip,
     onPause: pause,
@@ -242,10 +254,13 @@ function updateHud(dom: BoardDom, game: GameState): void {
     ? `Round ${game.round} / ${game.seriesLength}` : ''
   dom.roundEl.hidden = !round
   if (dom.roundEl.textContent !== round) dom.roundEl.textContent = round
+  const progress = `${game.found} / ${game.deck.length / 2} pairs`
+  if (dom.progressEl.textContent !== progress) dom.progressEl.textContent = progress
   if (dom.messageEl.textContent !== game.message) dom.messageEl.textContent = game.message
 
   const isSolo = game.players.length <= 1
   dom.streakEl.hidden = isSolo
+  dom.streakEl.setAttribute('aria-label', `Streak: ${game.streak} of 3`)
   const capped = !game.paused && game.phase === 'cap'
   dom.streakEl.classList.toggle('streak-maxed', capped)
   dom.capToast.hidden = !capped
@@ -292,7 +307,6 @@ function updateCards(dom: BoardDom, game: GameState): void {
 
       const back = document.createElement('div')
       back.className = 'face back'
-      back.innerHTML = ornament
       const num = document.createElement('b')
       num.textContent = String(i + 1)
       back.appendChild(num)

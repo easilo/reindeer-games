@@ -1,22 +1,22 @@
-﻿.party-overlay {
+.party-overlay {
   position: fixed;
   inset: 0;
   z-index: 45;
   display: grid;
   place-items: center;
-  background: #26020ed9;
+  background: var(--overlay);
   backdrop-filter: blur(10px);
 }
 
 .party-panel {
-  width: 54vw;
+  width: min(51rem, 90vw);
   max-height: 92vh;
   display: flex;
   flex-direction: column;
   text-align: center;
   border: .16rem solid var(--gold);
   border-radius: 2rem;
-  background: radial-gradient(ellipse at top, #db1836, #790d24 55%, #420616);
+  background: radial-gradient(ellipse at top left, #be1643, #711334 43%, #311330);
   box-shadow: var(--shadow-deep), inset 0 0 2rem #ffbc4533;
 }
 
@@ -52,7 +52,7 @@ button.target-card {
   grid-template-columns: auto 1fr auto;
   gap: .2rem .6rem;
   padding: .85rem;
-  background: linear-gradient(125deg, #940d29, #480514);
+  background: linear-gradient(#155b63, #0b3644);
   color: white;
   border-radius: 1rem;
   text-align: left;

@@ -18,7 +18,7 @@
       "height": 1080,
       "fullscreen": true,
       "decorations": false,
-      "backgroundColor": "#6E0819",
+      "backgroundColor": "#06152E",
       "additionalBrowserArgs": "--autoplay-policy=no-user-gesture-required"
     }],
     "security": {

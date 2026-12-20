@@ -4,6 +4,15 @@ All notable changes to Friendsmas Game are documented in this file.
 
 ## [Unreleased]
 
+### Added
+- The board shows pairs found, streak stars, and a gold pointer on the selected face-down card.
+- **Music** now has a separate effects volume slider and **Test Sound** button. Existing setups keep their previous effects level.
+
+### Changed
+- The title and board use illustrated winter scenes. Menus, numbered card backs, sample portraits, reveals, and results have new artwork and styling.
+- All three carols now have music-box melodies, bass, and chords. Music dips briefly for controller passes and victories.
+- Card flips sound from their side of the board. Match and miss cues play when the two cards appear together, including after a pause.
+
 ## [1.2.0] - 2026-12-19
 
 ### Added

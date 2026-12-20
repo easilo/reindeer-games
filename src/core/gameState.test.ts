@@ -187,7 +187,7 @@ describe('sneak peek, closing lock, and pause', () => {
     expect(game.remaining).toBe(3500)
     expect(game.message).toBe('Sneak peek! Cards flip back in 4')
 
-    advance(game, 3500, makeRng(4))
+    expect(advance(game, 3500, makeRng(4))).toEqual([{ sound: 'deal' }])
     expect(game.phase).toBe('closing')
     expect(game.remaining).toBe(500)
     expect(game.message).toBe('Ready?')
@@ -307,13 +307,17 @@ describe('scoring, streaks, and 1.2s streak cap', () => {
     // Match 1 -> +1
     const [a1, a2] = findUnmatchedPair(game)
     expect(flip(game, a1)).toEqual([{ sound: 'flip' }])
-    expect(flip(game, a2)).toEqual([{ sound: 'flip' }, { sound: 'match', streak: 1 }])
+    expect(flip(game, a2)).toEqual([{ sound: 'flip' }])
     expect(game.scores[actor]).toBe(1)
     expect(game.streak).toBe(1)
     expect(game.phase).toBe('flip')
     expect(game.remaining).toBe(350)
 
-    advance(game, 350, rng)
+    expect(advance(game, 349, rng)).toEqual([])
+    game.paused = true
+    expect(advance(game, 1000, rng)).toEqual([])
+    game.paused = false
+    expect(advance(game, 1, rng)).toEqual([{ sound: 'match', streak: 1 }])
     expect(game.phase).toBe('zoom')
     expect(game.remaining).toBe(1650)
 
@@ -325,11 +329,12 @@ describe('scoring, streaks, and 1.2s streak cap', () => {
     // Match 2 -> +2 (total 3)
     const [b1, b2] = findUnmatchedPair(game)
     flip(game, b1)
-    expect(flip(game, b2)).toEqual([{ sound: 'flip' }, { sound: 'streak', streak: 2 }])
+    expect(flip(game, b2)).toEqual([{ sound: 'flip' }])
     expect(game.scores[actor]).toBe(3)
     expect(game.streak).toBe(2)
 
     const close2 = advance(game, 2000, rng)
+    expect(close2[0]).toEqual({ sound: 'streak', streak: 2 })
     expect(getFeedback(close2)).toEqual({ actor, title: 'Streak ×2!', detail: '+2 points' })
     expect(game.phase).toBe('turn')
     expect(game.cur).toBe(actor)
@@ -337,11 +342,12 @@ describe('scoring, streaks, and 1.2s streak cap', () => {
     // Match 3 -> +3 (total 6), enters 1.2s cap
     const [c1, c2] = findUnmatchedPair(game)
     flip(game, c1)
-    expect(flip(game, c2)).toEqual([{ sound: 'flip' }, { sound: 'streak', streak: 3 }])
+    expect(flip(game, c2)).toEqual([{ sound: 'flip' }])
     expect(game.scores[actor]).toBe(6)
     expect(game.streak).toBe(3)
 
     const close3 = advance(game, 2000, rng)
+    expect(close3[0]).toEqual({ sound: 'streak', streak: 3 })
     expect(getFeedback(close3)).toEqual({ actor, title: 'Streak ×3!', detail: '+3 points' })
     expect(game.phase).toBe('cap')
     expect(game.remaining).toBe(1200)
@@ -498,8 +504,8 @@ describe('solo mode exceptions', () => {
     for (let i = 0; i < 3; i++) {
       const [p1, p2] = findUnmatchedPair(game)
       flip(game, p1)
-      expect(flip(game, p2)).toEqual([{ sound: 'flip' }, { sound: 'match', streak: 1 }])
-      advance(game, 2000, rng)
+      expect(flip(game, p2)).toEqual([{ sound: 'flip' }])
+      expect(advance(game, 2000, rng)).toContainEqual({ sound: 'match', streak: 1 })
       expect(game.phase).toBe('turn')
       expect(game.cur).toBe(0)
     }
@@ -537,8 +543,8 @@ describe('invalid flips, configurable miss delays, and timer expiry', () => {
 
       const [m1, m2] = findMismatchPair(game)
       flip(game, m1)
-      expect(flip(game, m2)).toEqual([{ sound: 'flip' }, { sound: 'miss' }])
-      advance(game, 350, rng)
+      expect(flip(game, m2)).toEqual([{ sound: 'flip' }])
+      expect(advance(game, 350, rng)).toEqual([{ sound: 'miss' }])
       expect(game.phase).toBe('zoom')
       expect(game.remaining).toBe(reveal * 1000)
       expect(game.open).toEqual([m1, m2])

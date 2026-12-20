@@ -1,24 +1,5 @@
 const SVG_FACE_OPEN = '<svg viewBox="0 0 100 133" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">';
 
-export const ornament: string =
-  '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' +
-  '<circle cx="50" cy="7" r="4.5" fill="none" stroke="#FFD15C" stroke-width="2.6"/>' +
-  '<rect x="40" y="10" width="20" height="10" rx="3" fill="#FFD15C"/>' +
-  '<rect x="42" y="16" width="16" height="4" rx="1.5" fill="#F2B429"/>' +
-  '<rect x="43" y="11.5" width="6" height="2" rx="1" fill="#FFF9EE" fill-opacity="0.7"/>' +
-  '<circle cx="50" cy="58" r="39" fill="#B8122E" stroke="#FFD15C" stroke-width="2.5"/>' +
-  '<path d="M16 74a39 39 0 0 0 68 0a44 44 0 0 1-68 0z" fill="#6E0819" fill-opacity="0.55"/>' +
-  '<ellipse cx="35" cy="39" rx="11" ry="6" transform="rotate(-30 35 39)" fill="#FFF9EE" fill-opacity="0.22"/>' +
-  '<path d="M15 39q35 12 70 0" stroke="#FFD15C" stroke-width="3" stroke-linecap="round" fill="none" stroke-opacity="0.9"/>' +
-  '<path d="M15 77q35 12 70 0" stroke="#FFD15C" stroke-width="3" stroke-linecap="round" fill="none" stroke-opacity="0.9"/>' +
-  '<circle cx="29" cy="43" r="2" fill="#FFF9EE" fill-opacity="0.85"/>' +
-  '<circle cx="50" cy="46" r="2.2" fill="#FFD15C"/>' +
-  '<circle cx="71" cy="43" r="2" fill="#FFF9EE" fill-opacity="0.85"/>' +
-  '<circle cx="34" cy="81" r="1.8" fill="#FFF9EE" fill-opacity="0.8"/>' +
-  '<circle cx="50" cy="83" r="2.2" fill="#FFD15C"/>' +
-  '<circle cx="66" cy="81" r="1.8" fill="#FFF9EE" fill-opacity="0.8"/>' +
-  '<circle cx="50" cy="63" r="13" fill="#930e2b" stroke="#ffcd55" stroke-width="1.5"/>' + sparkle(50, 63, 12) + '</svg>';
-
 function sparkle(x: number, y: number, size: number): string {
   return `<path transform="translate(${x} ${y}) scale(${size})" fill="#fff6bb" d="M0-1Q.1-.1.73 0Q.1.1 0 1Q-.1.1-.73 0Q-.1-.1 0-1"/>`;
 }
@@ -294,22 +275,28 @@ function renderExtra(kind: FaceSpec['extra'], hairColor: string): string {
 }
 
 function buildSampleFace(spec: FaceSpec): string {
-  return (
-    SVG_FACE_OPEN +
-    `<rect width="100" height="133" fill="${spec.bg}"/>` +
-    '<circle cx="50" cy="68" r="44" fill="#FFFFFF" fill-opacity="0.28"/>' +
-    '<g transform="translate(0,18)">' +
-    `<ellipse cx="50" cy="52" rx="33" ry="34" fill="${spec.hairColor}"/>` +
-    `<ellipse cx="50" cy="60" rx="29" ry="34" fill="${spec.skin}"/>` +
-    renderEyes(spec.eyes) +
-    '<circle cx="50" cy="63" r="3.6" fill="#000000" fill-opacity="0.18"/>' +
-    '<circle cx="29" cy="67" r="5" fill="#FF6B81" fill-opacity="0.45"/>' +
-    '<circle cx="71" cy="67" r="5" fill="#FF6B81" fill-opacity="0.45"/>' +
-    renderMouth(spec.mouth) +
-    renderExtra(spec.extra, spec.hairColor) +
-    renderHat(spec.hat, spec.hatColor, spec.tilt) +
-    '</g></svg>'
-  );
+  const coat = spec.hat === 'crown' ? '#8c315c' : spec.hat === 'antlers' ? '#b9213e' : spec.hatColor;
+  return `${SVG_FACE_OPEN}
+    <rect width="100" height="133" fill="${spec.bg}"/>
+    <circle cx="50" cy="66" r="45" fill="white" opacity=".38"/>
+    <circle cx="50" cy="66" r="41" fill="none" stroke="white" opacity=".66"/>
+    ${sparkle(12, 25, 7)}${sparkle(87, 20, 5)}${sparkle(92, 88, 6)}${sparkle(10, 101, 4)}
+    <g transform="translate(0 16)">
+      <path d="M10 118Q12 91 50 91Q88 91 90 118Z" fill="${coat}"/>
+      <path d="M19 112Q50 126 81 112" stroke="#fff9ee" stroke-width="3" opacity=".55" fill="none"/>
+      <path d="M28 96Q50 114 72 96" fill="none" stroke="#ffebbc" stroke-width="5"/>
+      <ellipse cx="50" cy="52" rx="33" ry="34" fill="${spec.hairColor}"/>
+      <ellipse cx="50" cy="60" rx="29" ry="34" fill="${spec.skin}"/>
+      <path d="M22 52Q33 12 78 47Q70 27 51 26Q27 26 22 52M22 66Q30 89 51 89Q71 89 78 68Q72 94 50 94Q28 94 22 66" fill="#892429" opacity=".14"/>
+      ${renderEyes(spec.eyes)}
+      <circle cx="50" cy="63" r="3.6" fill="#000000" opacity=".18"/>
+      <ellipse cx="49" cy="61.5" rx="1.6" ry=".9" fill="#fff" opacity=".5"/>
+      ${mirrored('<ellipse cx="29" cy="67" rx="6" ry="4" fill="#FF6B81" opacity=".46"/>')}
+      ${renderMouth(spec.mouth)}
+      ${renderExtra(spec.extra, spec.hairColor)}
+      ${renderHat(spec.hat, spec.hatColor, spec.tilt)}
+    </g>
+  </svg>`;
 }
 
 export const samples: string[] = FACE_SPECS.map(buildSampleFace);
