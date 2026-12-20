@@ -48,7 +48,7 @@ export const renderTitle: TitleRenderer = (root, model) => {
   section.innerHTML = `
     <div class="tree-lights" aria-hidden="true">${lights}</div>
     <div class="title-stage">
-      <h1>Friendsmas <span>${sprig}Game${sprig}</span></h1>
+      <h1>Reindeer <span>${sprig}Games${sprig}</span></h1>
       <div class="mode-summary">${summary}</div>
       <nav class="menu" aria-label="Main menu"></nav>
     </div>

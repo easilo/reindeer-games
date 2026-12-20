@@ -191,9 +191,9 @@ function instructions() {
     lines.push('In Party Mode, match the Mystery Present pair to trigger a surprise twist: Double Trouble, Naughty List, Christmas Miracle, Secret Santa, or Snowstorm!')
   }
   if ((config.series ?? 1) > 1) {
-    lines.push(`In a ${config.series}-round tournament, scores add up across every round for the Friendsmas podium and holiday awards.`)
+    lines.push(`In a ${config.series}-round tournament, scores add up across every round for the podium and holiday awards.`)
   }
-  lines.push('The most points wins. Players with the same top score share the win. Ho ho ho, Merry Friendsmas!')
+  lines.push('The most points wins. Players with the same top score share the win. Ho ho ho!')
   return lines
 }
 
@@ -564,7 +564,7 @@ async function media(command: Action, arg?: string) {
     switch (command) {
       case 'exit':
         if (series && !series.finished) {
-          const ok = await bridge.confirm('Exit Friendsmas Game? Your current tournament is not saved and will end.')
+          const ok = await bridge.confirm('Exit Reindeer Games? Your current tournament is not saved and will end.')
           if (!ok) return
         }
         await saving

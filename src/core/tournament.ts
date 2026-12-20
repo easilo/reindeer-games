@@ -106,7 +106,7 @@ export function computeAwards(series: SeriesState): Award[] {
     const winners = series.players.filter(player => score(player) === value)
     awards.push({ id, title, subtitle, unit, winners, value })
   }
-  add('champion', 'Friendsmas Champion', 'Highest cumulative score', 'pts')
+  add('champion', 'Reindeer Games Champion', 'Highest cumulative score', 'pts')
   add('photographic_memory', 'Photographic Memory', 'Most matched pairs', 'pairs', 'matches')
   add('the_grinch', 'The Grinch', 'Most points stolen', 'pts stolen', 'stolen')
   if (series.settings.timer !== 0) {

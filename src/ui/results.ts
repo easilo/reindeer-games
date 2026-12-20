@@ -120,7 +120,7 @@ export function renderRoundPanel(root: HTMLElement, model: ViewModel): void {
 }
 
 export function renderPodiumPanel(root: HTMLElement, model: ViewModel): void {
-  const content = panel(root, model, 'Friendsmas Champions', 'podium')
+  const content = panel(root, model, 'Reindeer Games Champions', 'podium')
   const podium = element('div', 'podium')
   const strip = element('ol', 'standings-strip')
   for (const rank of [1, 2, 3]) {

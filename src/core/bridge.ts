@@ -33,5 +33,5 @@ export const bridge = {
   installUpdate: (assetUrl: string, token?: string) =>
     invoke<void>('install_update', { assetUrl, token: token || null }),
   exit: () => invoke<void>('exit_app'),
-  confirm: (message: string) => confirm(message, { title: 'Friendsmas Game', kind: 'warning' }),
+  confirm: (message: string) => confirm(message, { title: 'Reindeer Games', kind: 'warning' }),
 }

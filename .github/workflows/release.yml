@@ -54,7 +54,7 @@ jobs:
         run: |
           $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
           $tag = "v$version"
-          $exe = "src-tauri/target/release/FriendsmasGame.exe"
+          $exe = "src-tauri/target/release/ReindeerGames.exe"
 
           if (-not (Test-Path $exe)) {
             throw "Expected executable not found at $exe"
@@ -66,7 +66,7 @@ jobs:
           } else {
             gh release create $tag $exe `
               --target "$env:GITHUB_SHA" `
-              --title "Friendsmas Game $tag for Windows" `
+              --title "Reindeer Games $tag for Windows" `
               --generate-notes `
               --latest
           }

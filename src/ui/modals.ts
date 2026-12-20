@@ -519,7 +519,7 @@ function renderUpdatesPanel(root: HTMLElement, model: ViewModel): void {
   if (updateStatus === 'checking') {
     statusValue.textContent = 'Checking GitHub for the latest release...'
   } else if (updateStatus === 'installing') {
-    statusValue.textContent = 'Downloading FriendsmasGame.exe and restarting...'
+    statusValue.textContent = 'Downloading ReindeerGames.exe and restarting...'
   } else if (updateStatus === 'error') {
     statusValue.className = 'update-error'
     statusValue.textContent = updateError || 'Could not check for updates.'
@@ -545,8 +545,8 @@ function renderUpdatesPanel(root: HTMLElement, model: ViewModel): void {
   if (updateInfo && !updateInfo.canInstall) {
     const note = document.createElement('div')
     note.textContent = updateInfo.assetUrl
-      ? 'In-app install is available in the portable release build (FriendsmasGame.exe).'
-      : 'Latest release does not include FriendsmasGame.exe yet.'
+      ? 'In-app install is available in the portable release build (ReindeerGames.exe).'
+      : 'Latest release does not include ReindeerGames.exe yet.'
     content.append(note)
   }
 

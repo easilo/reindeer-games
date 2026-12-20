@@ -1,11 +1,11 @@
 [package]
-name = "friendsmas-game"
-version = "1.2.0"
+name = "reindeer-games"
+version = "1.3.0"
 edition = "2021"
-default-run = "FriendsmasGame"
+default-run = "ReindeerGames"
 
 [[bin]]
-name = "FriendsmasGame"
+name = "ReindeerGames"
 path = "src/main.rs"
 
 [build-dependencies]

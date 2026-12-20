@@ -1,4 +1,4 @@
-# Friendsmas Game
+# Reindeer Games
 
 This is an offline Windows memory game for a group sharing one Xbox controller on a TV. The [README](README.md) covers gameplay, screenshots, and first-time Windows setup.
 
@@ -39,7 +39,7 @@ cargo test --manifest-path src-tauri/Cargo.toml --lib
 npm.cmd run tauri build
 ```
 
-Close the running game before rebuilding its executable. Vite uses port 1420. Running Vite alone cannot exercise native Tauri commands. The release output is `src-tauri/target/release/FriendsmasGame.exe`.
+Close the running game before rebuilding its executable. Vite uses port 1420. Running Vite alone cannot exercise native Tauri commands. The release output is `src-tauri/target/release/ReindeerGames.exe`.
 
 ## Guardrails
 

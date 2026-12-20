@@ -29,9 +29,9 @@ const SANTA_CLIP_MAP: Readonly<Record<string, string>> = {
   'A Santa pair scores and resets your streak. You can keep playing!': '/audio/santa/special_santa.mp3',
   'The Grinch steals up to two more points from your highest-scoring opponent.': '/audio/santa/special_grinch.mp3',
   'In Party Mode, match the Mystery Present pair to trigger a surprise twist: Double Trouble, Naughty List, Christmas Miracle, Secret Santa, or Snowstorm!': '/audio/santa/party.mp3',
-  'In a 3-round tournament, scores add up across every round for the Friendsmas podium and holiday awards.': '/audio/santa/series_3.mp3',
-  'In a 5-round tournament, scores add up across every round for the Friendsmas podium and holiday awards.': '/audio/santa/series_5.mp3',
-  'The most points wins. Players with the same top score share the win. Ho ho ho, Merry Friendsmas!': '/audio/santa/win.mp3',
+  'In a 3-round tournament, scores add up across every round for the podium and holiday awards.': '/audio/santa/series_3.mp3',
+  'In a 5-round tournament, scores add up across every round for the podium and holiday awards.': '/audio/santa/series_5.mp3',
+  'The most points wins. Players with the same top score share the win. Ho ho ho!': '/audio/santa/win.mp3',
 }
 
 function santaClipUrl(line: string): string | undefined {

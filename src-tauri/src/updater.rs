@@ -9,8 +9,8 @@ use std::{
 };
 use tauri::AppHandle;
 
-pub const REPO: &str = "easilo/friendsmas-game";
-pub const ASSET_NAME: &str = "FriendsmasGame.exe";
+pub const REPO: &str = "easilo/reindeer-games";
+pub const ASSET_NAME: &str = "ReindeerGames.exe";
 pub const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 const MIN_EXE_BYTES: u64 = 1_000_000;
@@ -116,7 +116,7 @@ fn resolve_token(token: Option<String>) -> Option<String> {
         .map(|t| t.trim().to_string())
         .filter(|t| !t.is_empty())
         .or_else(|| {
-            std::env::var("FRIENDSMAS_GITHUB_TOKEN")
+            std::env::var("REINDEER_GAMES_GITHUB_TOKEN")
                 .ok()
                 .map(|t| t.trim().to_string())
                 .filter(|t| !t.is_empty())
@@ -127,7 +127,7 @@ fn http_agent() -> ureq::Agent {
     ureq::AgentBuilder::new()
         .timeout_connect(Duration::from_secs(15))
         .timeout_read(Duration::from_secs(60))
-        .user_agent(&format!("FriendsmasGame/{CURRENT_VERSION}"))
+        .user_agent(&format!("ReindeerGames/{CURRENT_VERSION}"))
         .build()
 }
 
@@ -201,7 +201,7 @@ pub fn download_and_install(
 ) -> Result<(), String> {
     if cfg!(debug_assertions) {
         return Err(
-            "In-app install is only available in the portable release build (FriendsmasGame.exe)."
+            "In-app install is only available in the portable release build (ReindeerGames.exe)."
                 .into(),
         );
     }
@@ -235,7 +235,7 @@ pub fn download_and_install(
             return Err("Downloaded file is not a valid Windows executable.".into());
         }
         let mut file = fs::File::create(&staged)
-            .map_err(|e| format!("Could not write update beside FriendsmasGame.exe: {e}"))?;
+            .map_err(|e| format!("Could not write update beside ReindeerGames.exe: {e}"))?;
         io::Write::write_all(&mut file, &header).map_err(|e| e.to_string())?;
         let rest = io::copy(&mut reader, &mut file)
             .map_err(|e| format!("Download interrupted: {e}"))?;
@@ -257,11 +257,11 @@ pub fn download_and_install(
     }
 
     swap_executable(&current_exe, &staged)
-        .map_err(|e| format!("Could not replace FriendsmasGame.exe: {e}"))?;
+        .map_err(|e| format!("Could not replace ReindeerGames.exe: {e}"))?;
 
     Command::new(&current_exe)
         .spawn()
-        .map_err(|e| format!("Updated, but failed to relaunch FriendsmasGame.exe: {e}"))?;
+        .map_err(|e| format!("Updated, but failed to relaunch ReindeerGames.exe: {e}"))?;
     app.exit(0);
     Ok(())
 }
@@ -287,12 +287,12 @@ mod tests {
     #[test]
     fn validates_asset_urls_and_pe_headers() {
         assert!(is_allowed_asset_url(
-            "https://api.github.com/repos/easilo/friendsmas-game/releases/assets/12345"
+            "https://api.github.com/repos/easilo/reindeer-games/releases/assets/12345"
         ));
         assert!(is_allowed_asset_url(
-            "https://github.com/easilo/friendsmas-game/releases/download/v1.1.0/FriendsmasGame.exe"
+            "https://github.com/easilo/reindeer-games/releases/download/v1.1.0/ReindeerGames.exe"
         ));
-        assert!(!is_allowed_asset_url("https://evil.example/FriendsmasGame.exe"));
+        assert!(!is_allowed_asset_url("https://evil.example/ReindeerGames.exe"));
         assert!(!is_allowed_asset_url(
             "https://api.github.com/repos/other/repo/releases/assets/12345"
         ));
@@ -305,7 +305,7 @@ mod tests {
     #[test]
     fn swaps_and_cleans_up_executable_safely() -> io::Result<()> {
         let dir = tempfile::tempdir()?;
-        let exe = dir.path().join("FriendsmasGame.exe");
+        let exe = dir.path().join("ReindeerGames.exe");
         let staged = staging_path(&exe);
         fs::write(&exe, b"MZold-version")?;
         fs::write(&staged, b"MZnew-version")?;
@@ -324,7 +324,7 @@ mod tests {
     #[test]
     fn rolls_back_if_staged_executable_is_missing() -> io::Result<()> {
         let dir = tempfile::tempdir()?;
-        let exe = dir.path().join("FriendsmasGame.exe");
+        let exe = dir.path().join("ReindeerGames.exe");
         let missing = staging_path(&exe);
         fs::write(&exe, b"MZoriginal")?;
 

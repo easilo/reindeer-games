@@ -1,8 +1,13 @@
 # Changelog
 
-All notable changes to Friendsmas Game are documented in this file.
+All notable changes to Reindeer Games are documented in this file.
 
 ## [Unreleased]
+
+## [1.3.0] - 2026-12-20
+
+### Renamed
+- The game is now **Reindeer Games**. For the first upgrade from 1.2.0, download `ReindeerGames.exe` into your existing game folder and open it to keep your settings, photos, and music.
 
 ### Added
 - The board shows pairs found, streak stars, and a gold pointer on the selected face-down card.
@@ -16,8 +21,8 @@ All notable changes to Friendsmas Game are documented in this file.
 ## [1.2.0] - 2026-12-19
 
 ### Added
-- In-app **Updates** panel on the title screen to check the latest GitHub release, download `FriendsmasGame.exe`, swap the portable executable atomically, and restart automatically.
-- GitHub Actions workflow (`.github/workflows/release.yml`) to run tests, build `FriendsmasGame.exe`, and publish/update GitHub Releases on pushes to `main`.
+- In-app **Updates** panel on the title screen to check the latest GitHub release, download `ReindeerGames.exe`, swap the portable executable atomically, and restart automatically.
+- GitHub Actions workflow (`.github/workflows/release.yml`) to run tests, build `ReindeerGames.exe`, and publish/update GitHub Releases on pushes to `main`.
 
 ## [1.1.0] - 2026-12-19
 
@@ -54,4 +59,4 @@ All notable changes to Friendsmas Game are documented in this file.
 ## [1.0.0]
 
 ### Added
-- Initial portable Tauri v2 + Vite + TypeScript Windows desktop build (`FriendsmasGame.exe`) with Classic Mode parity, 1080p/4K borderless fullscreen layout, all-slot Xbox controller navigation, offline fonts, portable `photos/`, `music/`, and `audio/` folders, Web Audio carols, and Santa narration.
+- Initial portable Tauri v2 + Vite + TypeScript Windows desktop build (`ReindeerGames.exe`) with Classic Mode parity, 1080p/4K borderless fullscreen layout, all-slot Xbox controller navigation, offline fonts, portable `photos/`, `music/`, and `audio/` folders, Web Audio carols, and Santa narration.

@@ -440,7 +440,7 @@ pub fn run() {
             exit_app
         ])
         .run(tauri::generate_context!())
-        .expect("Unable to launch Friendsmas Game");
+        .expect("Unable to launch Reindeer Games");
 }
 
 #[cfg(test)]

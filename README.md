@@ -1,14 +1,16 @@
-# Friendsmas Game
+# Reindeer Games
 
 Turn your friends’ photos into a Christmas memory game for the living room. Play on a Windows PC connected to a TV, pass one Xbox controller around the couch, and see who remembers where everyone was hiding.
 
 The game runs offline. It includes an illustrated deck, Christmas carols, and Santa’s spoken instructions, so you can play before adding any photos.
 
-![Friendsmas Game menu beside a decorated tree in a snowy village](docs/screenshots/title.png)
+![Reindeer Games menu beside a decorated tree in a snowy village](docs/screenshots/title.png)
+
+**Upgrading from 1.2.0?** Close the game and [download ReindeerGames.exe](https://github.com/easilo/reindeer-games/releases/latest/download/ReindeerGames.exe) into your current game folder. Open the new executable to keep your settings, photos, and music. After this one-time download, use **Updates** on the title screen.
 
 ## Start a game
 
-1. Open `FriendsmasGame.exe` from a writable folder. If you have the source code, [build the Windows app](#build-the-windows-app) first.
+1. Open `ReindeerGames.exe` from a writable folder. If you have the source code, [build the Windows app](#build-the-windows-app) first.
 2. Open **Players** to enter names, choose portraits, and select who’s playing. **Randomize Order** previews the opening turn order for the next game.
 3. Open **Photos** to add at least two pictures, or leave it empty to use the illustrated cards.
 4. Choose **Rules** to set the mode, board size, turn timer, reveal delay, and number of rounds.
@@ -62,7 +64,7 @@ npm ci
 npm run tauri build
 ```
 
-The portable executable is written to `src-tauri\target\release\FriendsmasGame.exe`. Building requires the project dependencies. Playing works offline.
+The portable executable is written to `src-tauri\target\release\ReindeerGames.exe`. Building requires the project dependencies. Playing works offline.
 
 For development, run `npm run tauri dev`. Debug builds keep game data in `runtime_data/`.
 
@@ -79,7 +81,7 @@ See the [changelog](CHANGELOG.md) for recent gameplay and controller updates.
 
 ## Windows setup for contributors
 
-**Just playing?** [Download FriendsmasGame.exe](https://github.com/easilo/friendsmas-game/releases/latest/download/FriendsmasGame.exe) and open it from a writable folder. You can update to newer releases anytime from **Updates** on the title screen, and skip the developer tools below.
+**Just playing?** [Download ReindeerGames.exe](https://github.com/easilo/reindeer-games/releases/latest/download/ReindeerGames.exe) and open it from a writable folder. You can update to newer releases anytime from **Updates** on the title screen, and skip the developer tools below.
 
 ### 1. Install these tools once
 
@@ -118,8 +120,8 @@ npm.cmd --version
 rustc --version
 cargo --version
 cd $HOME
-git clone https://github.com/easilo/friendsmas-game.git
-cd friendsmas-game
+git clone https://github.com/easilo/reindeer-games.git
+cd reindeer-games
 git switch -c my-first-change
 npm.cmd ci
 ```
@@ -145,10 +147,10 @@ winget install --id Anthropic.ClaudeCode -e
 Open a fresh PowerShell window. Run these two lines each time you want to work on the game.
 
 ```powershell
-cd "$HOME\friendsmas-game"
+cd "$HOME\reindeer-games"
 claude
 ```
 
 Sign in with your own account when prompted. Claude Code reads [CLAUDE.md](CLAUDE.md) for project instructions. Try this first prompt.
 
-> Check that my Windows setup can build Friendsmas Game. Run the tests and explain any problems in plain English. Don’t edit files yet.
+> Check that my Windows setup can build Reindeer Games. Run the tests and explain any problems in plain English. Don’t edit files yet.
