@@ -82,6 +82,21 @@ function startTurn(game: GameState, rng = makeRng(7)): void {
   advance(game, 5500, rng)
 }
 
+it('counts completed solo attempts across misses without counting repeated picks', () => {
+  const game = newGame(makeConfig({ roster: [{ name: 'Sam', active: true }] }), [], makeRng())
+  startTurn(game)
+  const [a, b] = findMismatchPair(game)
+  flip(game, a)
+  flip(game, a)
+  expect(game.attempts).toBe(0)
+  flip(game, b)
+  advance(game, 2350)
+  expect(game.attempts).toBe(1)
+  for (const index of findUnmatchedPair(game)) flip(game, index)
+  expect(game.attempts).toBe(2)
+  expect(game.found).toBe(1)
+})
+
 function getFeedback(events: GameEvent[]): Feedback | undefined {
   for (const event of events) {
     if ('feedback' in event) return event.feedback

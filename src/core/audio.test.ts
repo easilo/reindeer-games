@@ -9,7 +9,7 @@ const file = (filename: string) => ({ filename, url: 'asset://' + filename, path
 
 const sounds: Sound[] = [
   'move', 'select', 'back', 'deal', 'flip', 'match', 'streak', 'miss', 'santa', 'grinch', 'tick', 'handoff', 'win',
-  'gift', 'gift_good', 'gift_mischief', 'snowstorm', 'miracle', 'unwrap', 'round_win', 'trophy',
+  'gift', 'gift_good', 'gift_delivery', 'gift_mischief', 'snowstorm', 'miracle', 'unwrap', 'round_win', 'trophy',
 ]
 
 class Param {

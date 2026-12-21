@@ -25,6 +25,20 @@ describe('Xbox controls', () => {
     expect(reader.read([pad([13])], 432)).toEqual(['down'])
   })
 
+  it('ignores stick jitter near diagonals and the deadzone until a deliberate move', () => {
+    const reader = new PadReader()
+    const move = (x: number, y: number, t: number) => reader.read([pad([], [x, y])], t)
+    expect(move(.5, .48, 0)).toEqual(['right'])
+    expect(move(.43, .46, 30)).toEqual([])
+    expect(move(.4, .1, 60)).toEqual([])
+    expect(move(.51, .1, 90)).toEqual([])
+    expect(move(.5, .8, 120)).toEqual(['down'])
+    expect(move(0, 0, 150)).toEqual([])
+    expect(move(0, .46, 180)).toEqual(['down'])
+    reader.read([], 200)
+    expect(move(0, .4, 230)).toEqual([])
+  })
+
   it('wraps around the empty edges of a centered final row', () => {
     expect(gridMove(9, 10, 4, 'right')).toBe(8)
     expect(gridMove(8, 10, 4, 'left')).toBe(9)

@@ -413,6 +413,13 @@ export function createAudio(onTrack: (name: string) => void): GameAudio {
         chime(784, t, 0.22)
         ;[523, 659, 1047].forEach(f => chime(f, t + 0.13, 0.58))
         break
+      case 'gift_delivery':
+        // A rising sleigh ride resolves as the parcel reaches the score pill.
+        brush(850, 4800, t, .62, .2, .18)
+        ;[392, 494, 587, 784, 988].forEach((f, i) => chime(f, t + i * .13, .27, .2))
+        tone('triangle', 392, t + .75, .46, .3)
+        ;[784, 988, 1175].forEach(f => chime(f, t + .75, .52, .25))
+        break
       case 'gift_mischief':
         tone('triangle', 698, t, 0.09, 0.36, 740)
         tone('triangle', 622, t + 0.08, 0.1, 0.36, 523)

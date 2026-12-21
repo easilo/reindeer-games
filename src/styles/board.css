@@ -109,7 +109,22 @@
   font-size: min(1.05rem, 2.1vh);
   font-variant-numeric: tabular-nums;
 }
-.pair-progress { font-size: .92em; color: var(--gold-pale); }
+.pair-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: .45em;
+  font-size: 1em;
+  font-weight: 600;
+  color: var(--gold-pale);
+}
+.pair-progress::before {
+  content: '';
+  width: 1.1em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(var(--gold) var(--completion), #ffffff40 0);
+  mask: radial-gradient(circle, transparent 41%, black 45%);
+}
 /* Give the score and multiplier space before truncating long names. */
 .scores:has(.player:nth-child(4)) .player {
   font-size: min(1rem, 1.18vw, 2.12vh);
@@ -489,6 +504,12 @@ button.card.done .front > :is(img, svg) { min-height: 0; border-radius: 6px; }
   white-space: normal;
   overflow-wrap: anywhere;
 }
+/* Keep the first pick distinct from the gold controller cursor. */
+button.card.first-pick .front {
+  border-color: #94ffeb;
+  box-shadow: 0 0 0 2px #0b6768, 0 0 1.2rem #3fffe1;
+}
+
 button.card.miracle .front {
   border-color: var(--gold);
   box-shadow: 0 0 0 3px var(--gold-pale), 0 0 1.35rem var(--gold);
@@ -637,6 +658,9 @@ button.card.miracle .front {
 .cap-toast strong { color: var(--gold); font-size: 3rem; }
 
 @media (prefers-reduced-motion: reduce) {
+  .player:has(> .delta.pos, > .multiplier:not([hidden])) { outline: 2px solid var(--gold); }
+  .player:has(> .delta.neg) { outline: 2px solid #ff6871; }
+
   .board-view.clock-urgent::after,
   .clock.peek-final > .seconds,
   .streak.streak-maxed,

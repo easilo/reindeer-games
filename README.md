@@ -31,9 +31,9 @@ After a miss, a timeout, or three consecutive matches, pass the controller. The 
 ### Ways to play
 
 - **Classic** — Match pairs for points. With special cards enabled, Santa resets your streak and lets you keep playing. The Grinch steals up to two extra points from your highest-scoring opponent.
-- **Party** — Choose **Rules ? Mode ? Party** with at least two active players. Use **Mystery Presents** to choose 2, 4, 6, 8 or 10 cards. Each pair replaces a photo pair. Smaller decks limit the choices to keep at least two photo pairs.
+- **Party** — Choose **Rules → Mode → Party** with at least two active players. Use **Mystery Presents** to choose 2, 4, 6, 8 or 10 cards. Each pair replaces a photo pair. Smaller decks limit the choices to keep at least two photo pairs.
 - **Tournament** — Play three or five rounds with the same players, photos, and rules. Scores carry over to a final podium with group awards.
-- **Solo** — Select one player to practice on a Classic board without a timer or special cards.
+- **Solo** — Select one player to practice on a Classic board without a timer or special cards. The final scorecard shows pairs, attempts and match rate. Each two-card guess counts as one attempt.
 
 ### Mystery Presents
 
@@ -51,7 +51,9 @@ The game picks an unused effect that can still work. If none can, the present sh
 
 ## Controls
 
-Tap the pause icon at the top right of the board to open the menu.
+Tap the pause icon at the top right of the board to open the menu. Switching away from active play pauses the game. Choose **Resume** when you return.
+
+Use up and down to scroll long instructions or results. Left and right select the buttons below them.
 
 | Action | Xbox controller | Keyboard |
 | --- | --- | --- |

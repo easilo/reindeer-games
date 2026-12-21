@@ -199,6 +199,7 @@ export function newGame(
     miracle: [],
     pendingGift: null,
     usedGiftEffects: [],
+    attempts: 0,
     turnAttempts: 0,
     stats: players.map(emptyStats),
     roundId: options.roundId ?? `round-${++roundCounter}`,
@@ -239,6 +240,7 @@ export function flip(game: GameState, index: number): GameEvent[] {
   if (game.open.length === 1) return events
 
   const isFirstAttempt = game.turnAttempts === 0
+  game.attempts++
   game.turnAttempts++
   game.phase = 'flip'
   game.remaining = 350

@@ -4,13 +4,20 @@ All notable changes to Reindeer Games are documented in this file.
 
 ## [Unreleased]
 
+## [1.3.3] - 2026-12-20
+
 ### Added
 
 - Each Mystery Present now animates its effect on the board or scoreboard after confirmation. Reduced motion keeps the highlights and score changes without moving particles.
+- Secret Santa has a new sleigh bell melody that lands with the gift.
+- Solo results show pairs, attempts and match rate. Winners and podium places now appear in sequence.
+- Active play pauses when you switch away from the game.
 
 ### Changed
 
 - Enlarged the controller handoff, Mystery Presents, card reveals, alerts, menus and results for easier reading on handhelds and TVs.
+- Photo reveals show the entire picture. A mint border marks your first pick, a ring tracks completed pairs, and the next flip clears lingering notices.
+- Steadier stick navigation near diagonals and the dead zone. The D-pad now scrolls long instructions and results.
 
 ## [1.3.2] - 2026-12-20
 

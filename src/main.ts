@@ -273,6 +273,7 @@ function pick(index: number) {
   const before = game.scores[actor]
   const events = flip(game, index)
   if (events.length) {
+    toast.hidden = true
     // Keep flips near their physical location without losing them on a mono TV.
     const card = app.querySelector(`.card[data-index="${index}"]`)?.getBoundingClientRect()
     const pan = card ? (card.left + card.width / 2) / window.innerWidth - .5 : 0
@@ -324,6 +325,11 @@ function open(panel: Panel) {
   panels.push({ panel, returnIndex: index })
   draw()
   if (panel === 'photos') modal.querySelector<HTMLButtonElement>('.actions button')?.focus()
+}
+
+function pauseWhenAway() {
+  if (!game || game.paused || current() || game.phase === 'won' || game.phase === 'gift') return
+  open('pause')
 }
 
 function resetToTitle() {
@@ -861,6 +867,10 @@ async function init() {
   }
   audio.configure(config, library)
   resetToTitle()
+  window.addEventListener('blur', pauseWhenAway)
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pauseWhenAway()
+  })
   connectController(surface, key => {
     if (key !== 'music') return action(key)
     if (current() === 'how') return action('read')

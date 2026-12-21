@@ -105,6 +105,16 @@
   background: #f3ede0;
 }
 
+/* Fit portraits and wide group photos within the same two-card reveal. */
+.polaroid:has(> img) {
+  width: min(42vw, calc(61vh * var(--photo-ratio, .75) + 2.8vh));
+}
+
+.polaroid > img {
+  aspect-ratio: var(--photo-ratio, .75);
+  object-fit: contain;
+}
+
 .polaroid > b {
   position: absolute;
   bottom: 1vh;

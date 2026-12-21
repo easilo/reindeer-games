@@ -53,6 +53,39 @@
 }
 
 .winners-banner, .podium-step { flex-wrap: wrap; }
+.solo-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .7rem;
+  margin: .4rem 0;
+}
+.solo-summary > div {
+  padding: .7rem .2rem;
+  background: linear-gradient(#17696880, var(--well));
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-md);
+  font-size: 1.15rem;
+}
+.solo-summary dd {
+  margin: 0;
+  color: var(--gold);
+  font-size: 2.3rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .winners-banner, .podium-step, .solo-summary > div {
+    animation: winner-arrive .46s cubic-bezier(.2,.85,.35,1.2) backwards;
+  }
+  .place-3, .solo-summary > div:first-child { animation-delay: .08s; }
+  .place-2, .solo-summary > div:nth-child(2) { animation-delay: .2s; }
+  .place-1, .solo-summary > div:last-child { animation-delay: .36s; }
+}
+@keyframes winner-arrive {
+  from { opacity: 0; transform: translateY(1.2rem) scale(.93); }
+  to { opacity: 1; transform: none; }
+}
+
 .winner {
   display: grid;
   justify-items: center;

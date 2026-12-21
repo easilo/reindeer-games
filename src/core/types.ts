@@ -129,6 +129,7 @@ export interface GameState {
   miracle: number[] // indices temporarily revealed by Christmas Miracle
   pendingGift: PendingGift | null
   usedGiftEffects: GiftEffectId[]
+  attempts: number // Completed two-card attempts across the round
   turnAttempts: number // 2-card attempts taken on current turn; not reset by Santa
   stats: PlayerRoundStats[]
   roundId: string
@@ -163,6 +164,7 @@ export type Sound =
   | 'grinch'
   | 'gift'
   | 'gift_good'
+  | 'gift_delivery'
   | 'gift_mischief'
   | 'snowstorm'
   | 'miracle'

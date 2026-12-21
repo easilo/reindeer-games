@@ -34,13 +34,11 @@ export function playGiftEffect(root: HTMLElement, gift: PendingGift, target?: nu
 
   function reward(index: number, delta?: number) {
     const player = players[index]
-    if (!player) return
+    if (!player || reduced) return
     const loss = delta !== undefined && delta < 0
     const color = loss ? '#ff526b' : gift.effect === 'snowstorm' ? '#91eeff' : '#ffdb50'
     const glow = `0 0 0 .2rem ${color}, 0 0 1.6rem ${color}`
     player.animate([{ boxShadow: glow }, { boxShadow: glow, offset: .55 }, {}], 1050)
-    if (reduced) return
-
     const rect = player.getBoundingClientRect()
     const x = rect.left + rect.width / 2
     const y = rect.bottom

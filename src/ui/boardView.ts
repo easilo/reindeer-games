@@ -255,7 +255,10 @@ function updateHud(dom: BoardDom, game: GameState): void {
   dom.roundEl.hidden = !round
   if (dom.roundEl.textContent !== round) dom.roundEl.textContent = round
   const progress = `${game.found} / ${game.deck.length / 2} pairs`
-  if (dom.progressEl.textContent !== progress) dom.progressEl.textContent = progress
+  if (dom.progressEl.textContent !== progress) {
+    dom.progressEl.textContent = progress
+    dom.progressEl.style.setProperty('--completion', (200 * game.found / game.deck.length) + '%')
+  }
   if (dom.messageEl.textContent !== game.message) dom.messageEl.textContent = game.message
 
   const isSolo = game.players.length <= 1
@@ -344,6 +347,7 @@ function updateCards(dom: BoardDom, game: GameState): void {
     const isUp = game.phase === 'peek' || owner !== null || miracle || game.open.includes(i)
     btn.classList.toggle('up', isUp)
     btn.classList.toggle('miracle', miracle)
+    btn.classList.toggle('first-pick', game.phase === 'turn' && game.open[0] === i)
     btn.classList.toggle('done', owner !== null)
     let tag = front.querySelector<HTMLElement>('.owner-tag')
     let label = `Card ${i + 1}`

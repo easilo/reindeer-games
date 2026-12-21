@@ -94,6 +94,18 @@ export function renderWinPanel(root: HTMLElement, model: ViewModel): void {
   const winners = model.ranking.filter(entry => entry.rank === 1)
   const content = panel(root, model, winners.length > 1 ? 'Shared Victory!' : 'Victory!', 'win')
   const banner = element('div', 'winners-banner')
+  if (game.players.length === 1) {
+    banner.append(winner(game.profiles[0], 'lg'))
+    const summary = element('dl', 'solo-summary')
+    const accuracy = Math.round(100 * game.found / game.attempts)
+    for (const [label, value] of [['Pairs', game.found], ['Attempts', game.attempts], ['Match rate', accuracy + '%']]) {
+      const tile = element('div')
+      tile.append(element('dt', '', String(label)), element('dd', '', String(value)))
+      summary.append(tile)
+    }
+    content.append(banner, summary)
+    return
+  }
   const ranking = element('ol', 'ranking')
   for (const { index, rank, score } of model.ranking) {
     const profile = game.profiles[index]

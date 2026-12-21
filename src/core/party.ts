@@ -186,7 +186,7 @@ export function applyGiftEffect(
     case 'secret_santa':
       game.scores[target] = (game.scores[target] ?? 0) + 2
       return {
-        effect, sound: 'gift_good',
+        effect, sound: 'gift_delivery',
         feedback: { ...feedback, beneficiary: target, delta: 2, detail: `${game.players[target]} receives +2 bonus points` },
       }
     case 'christmas_miracle': {

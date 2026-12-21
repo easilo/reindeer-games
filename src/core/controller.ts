@@ -22,18 +22,32 @@ interface PadInput {
 
 export class PadReader {
   private held = new Map<Key, number>()
+  private stick = new Map<number, Direction>()
 
   read(pads: readonly (PadInput | null)[], now: number): Key[] {
     const pressed = new Set<Key>()
-    for (const pad of pads) {
+    for (const slot of this.stick.keys()) {
+      if (!pads[slot]?.connected) this.stick.delete(slot)
+    }
+    for (const [slot, pad] of pads.entries()) {
       if (!pad?.connected) continue
       for (const [index, key] of Object.entries(buttons)) {
         if (pad.buttons[Number(index)]?.pressed) pressed.add(key)
       }
-      const [x, y] = pad.axes
-      if (Math.max(Math.abs(x), Math.abs(y)) < 0.45) continue
-      if (Math.abs(x) > Math.abs(y)) pressed.add(x < 0 ? 'left' : 'right')
-      else if (Math.abs(y) >= 0.45) pressed.add(y < 0 ? 'up' : 'down')
+      const [x = 0, y = 0] = pad.axes
+      const previous = this.stick.get(slot)
+      const strength = Math.max(Math.abs(x), Math.abs(y))
+      // Separate press and release thresholds prevent jitter from retriggering a move.
+      if (strength < (previous ? .32 : .45)) {
+        this.stick.delete(slot)
+        continue
+      }
+      const horizontal = x < 0 ? 'left' : 'right'
+      const vertical = y < 0 ? 'up' : 'down'
+      const bias = previous === horizontal ? .12 : previous === vertical ? -.12 : 0
+      const dir = Math.abs(x) + bias > Math.abs(y) ? horizontal : vertical
+      this.stick.set(slot, dir)
+      pressed.add(dir)
     }
     for (const key of this.held.keys()) if (!pressed.has(key)) this.held.delete(key)
     const output: Key[] = []
@@ -97,6 +111,13 @@ function adjust(el: HTMLElement, delta: number) {
 
 // Group controls by visual row. Vertical movement chooses the closest horizontal center.
 function menuMove(items: HTMLElement[], current: HTMLElement, dir: Direction) {
+  // Rules and results have a scrollable text area above a fixed row of buttons.
+  const content = current.closest('.panel')?.querySelector<HTMLElement>('.content')
+  if (content && (dir === 'up' || dir === 'down') && items.every(el => !content.contains(el))
+    && content.scrollHeight > content.clientHeight) {
+    content.scrollBy({ top: content.clientHeight * (dir === 'down' ? .75 : -.75), behavior: 'instant' })
+    return
+  }
   const points = items.map(el => {
     const r = el.getBoundingClientRect()
     return { el, x: r.x + r.width / 2, y: r.y + r.height / 2, height: r.height }

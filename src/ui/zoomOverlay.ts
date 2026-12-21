@@ -10,6 +10,9 @@ const toastTimers = new WeakMap<HTMLElement, number>()
 function appendCardVisual(container: HTMLElement, card: Card, index: number): void {
   if (card.img) {
     const img = document.createElement('img')
+    img.onload = () => {
+      if (img.naturalHeight) container.style.setProperty('--photo-ratio', String(img.naturalWidth / img.naturalHeight))
+    }
     img.src = card.img
     img.alt = `Card ${index + 1}`
     img.draggable = false

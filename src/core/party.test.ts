@@ -138,7 +138,7 @@ describe('score effects', () => {
   it('gives two points to a scoreless opponent without charging the finder', () => {
     const game = fixture()
     expect(applyGiftEffect(game, gift(game, 'secret_santa'), 2, seeded(1))).toMatchObject({
-      sound: 'gift_good', feedback: { beneficiary: 2, delta: 2, detail: 'Cy receives +2 bonus points' },
+      sound: 'gift_delivery', feedback: { beneficiary: 2, delta: 2, detail: 'Cy receives +2 bonus points' },
     })
     expect(game.scores).toEqual([1, 5, 2])
   })
