@@ -621,17 +621,20 @@ button.card.miracle .front {
   z-index: 45;
   pointer-events: none;
   display: grid;
-  gap: .3rem;
+  gap: .5rem;
+  width: max-content;
+  max-width: 90vw;
+  overflow-wrap: anywhere;
   text-align: center;
-  padding: 1rem 2rem;
+  padding: 1.4rem 2.5rem;
   border: 2px solid var(--gold);
   border-radius: var(--radius-lg);
   background: var(--glass-strong);
   box-shadow: var(--shadow-deep);
-  font-size: 1.3rem;
+  font-size: 1.6rem;
 }
 
-.cap-toast strong { color: var(--gold); font-size: 2rem; }
+.cap-toast strong { color: var(--gold); font-size: 3rem; }
 
 @media (prefers-reduced-motion: reduce) {
   .board-view.clock-urgent::after,

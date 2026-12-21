@@ -4,6 +4,10 @@ All notable changes to Reindeer Games are documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- Enlarged the controller handoff, Mystery Presents, card reveals, alerts, menus and results for easier reading on handhelds and TVs.
+
 ## [1.3.2] - 2026-12-20
 
 ### Added

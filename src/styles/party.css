@@ -9,7 +9,8 @@
 }
 
 .party-panel {
-  width: min(51rem, 90vw);
+  font-size: max(1rem, min(1.7vw, 3vh));
+  width: min(46em, 90vw);
   max-height: 92vh;
   display: flex;
   flex-direction: column;
@@ -20,25 +21,26 @@
   box-shadow: var(--shadow-deep), inset 0 0 2rem #ffbc4533;
 }
 
-.party-panel:has(.target-grid) { width: 82vw; }
+.party-panel:has(.target-grid) { width: 90vw; font-size: 1.15rem; }
 .party-panel header {
   display: flex;
   align-items: center;
-  gap: 2rem;
-  padding: 1.4rem 2rem;
+  gap: 1.6em;
+  padding: 1.4em 2em;
   text-align: left;
   border-bottom: 1px solid var(--border-gold);
 }
 
-.gift-art { flex: none; width: 8rem; transform: rotate(-7deg); }
+.gift-art { flex: none; width: 8em; transform: rotate(-7deg); }
 .gift-art svg { display: block; width: 100%; height: auto; }
 .party-panel header b { letter-spacing: .12em; text-transform: uppercase; color: var(--gold-pale); }
-.party-panel h2 { margin: .2rem 0; color: var(--gold); font: 700 2.8rem/1.1 var(--font-display); }
-.party-panel header strong { font-size: 1.35rem; }
-.party-panel p { margin: .4rem 0 0; font-size: 1.08rem; }
-.party-panel .content { overflow-y: auto; scrollbar-width: none; padding: 1.2rem; }
-.party-panel h3 { margin: 0; font-size: 1.45rem; }
-.party-panel footer { padding: 0 0 1rem; color: var(--gold-pale); }
+.party-panel h2 { margin: .2rem 0; color: var(--gold); font: 700 3em/1.1 var(--font-display); }
+.party-panel header strong { font-size: 1.35em; }
+.party-panel p { margin: .4rem 0 0; font-size: 1.1em; }
+.party-panel .content { overflow-y: auto; scrollbar-width: none; padding: 1.2em; }
+.party-panel .content > button { font-size: 1.2em; padding: .65em 2em; }
+.party-panel h3 { margin: 0; font-size: 1.45em; }
+.party-panel footer { padding: 0 0 1em; font-size: .9em; color: var(--gold-pale); }
 
 .target-grid {
   display: grid;
@@ -49,14 +51,14 @@
 
 button.target-card {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: .2rem .6rem;
   padding: .85rem;
   background: linear-gradient(#155b63, #0b3644);
   color: white;
   border-radius: 1rem;
   text-align: left;
-  font-size: 1rem;
+  font-size: 1.15rem;
   white-space: normal;
   scroll-margin: 1rem;
 }

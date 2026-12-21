@@ -27,7 +27,8 @@
 .zoom > h2 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: min(5vw, 8vh);
+  font-size: min(6vw, 9.5vh);
+  line-height: 1.1;
   color: var(--cream);
   text-shadow: 0 4px 18px rgba(24, 1, 6, 0.75);
   letter-spacing: 0.02em;
@@ -62,12 +63,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(24px, 4vw, 52px);
+  gap: min(5vw, 6vh);
 }
 
 .polaroid {
   position: relative;
-  width: min(35vw, 43vh);
+  width: min(42vw, 50vh);
   padding: 1.4vh 1.4vh 5.4vh;
   border-radius: 10px;
   background: #fffdf8;
@@ -114,7 +115,7 @@
   text-overflow: ellipsis;
   left: 50%;
   transform: translateX(-50%);
-  font-size: min(1.35rem, 3vh);
+  font-size: min(1.6rem, 3.35vh);
   font-weight: 700;
   color: #5b0918;
   letter-spacing: 0.02em;
@@ -231,8 +232,11 @@
 .turn-banner-card {
   display: flex;
   align-items: center;
-  gap: 24px;
-  padding: 1.7rem 2.3rem;
+  justify-content: center;
+  font-size: min(2vw, 3.4vh);
+  min-width: min(56vw, 102vh);
+  gap: 1.6em;
+  padding: 1.5em 2em;
   border-radius: var(--radius-lg);
   background:
     radial-gradient(ellipse at top left, color-mix(in srgb, var(--color) 22%, transparent), transparent 68%),
@@ -244,9 +248,11 @@
     inset 0 1px 0 rgba(255, 249, 238, 0.25);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  max-width: min(48rem, 90vw);
+  max-width: min(44em, 90vw);
   overflow-wrap: anywhere;
 }
+
+.turn-banner-card .portrait { --portrait-size: 7em; }
 
 #turn-banner.active .turn-banner-card {
   animation: turn-handoff .32s cubic-bezier(0.22, 1, 0.36, 1);
@@ -254,10 +260,12 @@
 
 .turn-ready {
   align-self: flex-start;
-  margin-top: 1rem;
+  margin-top: .8em;
+  font-size: 1.12em;
+  padding: .58em 1.4em;
   display: inline-flex;
   align-items: center;
-  gap: .65rem;
+  gap: .65em;
 }
 
 .turn-ready kbd {
@@ -275,11 +283,11 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: .25em;
 }
 
 .turn-banner-eyebrow {
-  font-size: 0.98rem;
+  font-size: .9em;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -288,7 +296,8 @@
 
 .turn-banner-copy > strong {
   font-family: var(--font-display);
-  font-size: clamp(2.2rem, 3.6vw, 3.4rem);
+  font-size: 3.15em;
+  text-wrap: balance;
   line-height: 1.05;
   color: var(--gold);
   text-shadow: 0 4px 16px rgba(20, 1, 5, 0.72);
@@ -297,18 +306,29 @@
 .turn-banner-copy > small {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 4px;
-  font-size: 1.15rem;
+  gap: .4em;
+  margin-top: .15em;
+  font-size: 1.25em;
   font-weight: 600;
   color: var(--cream);
 }
 
 .pass-pad {
-  width: 34px;
-  height: 22px;
+  width: 2em;
+  height: 1.25em;
   flex-shrink: 0;
   animation: pad-pass 0.9s ease-in-out infinite alternate;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .turn-banner-card {
+    font-size: min(3.4vw, 2.7vh);
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .turn-banner-copy { align-items: center; }
+  .turn-ready { align-self: center; }
 }
 
 @keyframes turn-handoff {

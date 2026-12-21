@@ -11,7 +11,7 @@
 }
 
 .panel.podium-panel { width: 94vw; }
-.panel.results-panel:not(:has(.ranking li:nth-child(7))) { width: min(50rem, 86vw); }
+.panel.results-panel:not(:has(.ranking li:nth-child(7))) { width: min(61rem, 86vw); }
 .panel:is(.results-panel, .podium-panel) > h2 {
   padding: .55rem;
   line-height: 1.1;
@@ -59,7 +59,7 @@
   gap: .35rem;
   flex: 0 1 11rem;
   min-width: 0;
-  font-size: 1.3rem;
+  font-size: 1.5rem;
   overflow-wrap: anywhere;
 }
 
@@ -77,14 +77,14 @@
   padding: .45rem .8rem;
   gap: .6rem;
   text-align: left;
-  font-size: 1.06rem;
+  font-size: 1.15rem;
 }
 
 .results-panel .ranking b, .round-score { white-space: nowrap; }
 .round-score { padding: .25rem .5rem; border-radius: 1rem; background: var(--well); color: var(--gold-pale); font-size: .94rem; }
 
 .podium-step { flex-basis: 0; min-width: 10rem; gap: .3rem; }
-.podium-step .winner { flex-basis: 10rem; font-size: 1.05rem; }
+.podium-step .winner { flex-basis: 10rem; font-size: 1.18rem; }
 .podium-step .portrait-xl { --portrait-size: 6.3rem; }
 .podium-step .portrait-sm { --portrait-size: 3.6rem; }
 .podium-step > b {
