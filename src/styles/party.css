@@ -68,6 +68,42 @@ button.target-card {
 .target-card b { background: var(--gold); color: #490619; border-radius: 1rem; padding: .12rem .45rem; }
 .party-panel button:focus { outline: .25rem solid var(--gold); outline-offset: .18rem; box-shadow: 0 0 1rem var(--gold-glow); }
 
+/* Leave the flight path to the scoreboard clear. */
+#toast.gift { top: auto; bottom: 5vh; }
+
+.gift-fx {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 46;
+  pointer-events: none;
+  font-size: min(3vw, 5vh);
+  filter: drop-shadow(0 0 .14em #ffbc38);
+}
+.gift-fx.spark {
+  width: .8em;
+  height: .8em;
+  background: radial-gradient(white 20%, #ffdb50 65%);
+  clip-path: polygon(50% 0, 61% 37%, 100% 50%, 61% 63%, 50% 100%, 39% 63%, 0 50%, 39% 37%);
+}
+.gift-fx.double {
+  font-size: min(5vw, 9vh);
+  font-weight: 900;
+  color: var(--gold);
+  text-shadow: 0 .05em .05em #590e21;
+  -webkit-text-stroke: .035em #590e21;
+}
+.gift-fx.parcel svg { display: block; width: 2.4em; }
+.gift-fx.coal {
+  width: .9em;
+  height: .8em;
+  border: .06em solid #ff6871;
+  border-radius: 40% 60% 30% 45%;
+  background: linear-gradient(145deg, #908395, #301e3c 40%, #120c19);
+  filter: drop-shadow(0 0 .15em #ff3647);
+}
+.gift-fx.flake { color: #fff; filter: drop-shadow(0 0 .14em #56eaff); }
+
 @media (prefers-reduced-motion: reduce) {
   .party-panel, .party-panel * { animation: none; transition: none; }
 }

@@ -48,7 +48,7 @@ export const santa: string = collectible('SANTA', '#620922', '#ffbc39', `
   <ellipse cx="48" cy="66" rx="2.8" ry="1.4" fill="#ffbea3"/>
 `);
 
-const parcel = `
+export const parcel = `
   <rect x="18" y="48" width="64" height="50" rx="4" fill="#ac082c" stroke="#ffd666" stroke-width="2"/>
   <path d="M20 57H75L27 95H20Z" fill="#e91c40"/>
   <path d="M18 68H82V81H18Z" fill="#e89b18"/>

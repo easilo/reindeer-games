@@ -45,6 +45,7 @@ import { playTitleUnwrap, renderTitle } from './ui/titleScreen'
 import { renderBoard } from './ui/boardView'
 import { hideTurnBanner, renderZoom, showFeedback, showTurnBanner, spawnScoreDelta } from './ui/zoomOverlay'
 import { renderGiftOverlay } from './ui/party'
+import { playGiftEffect } from './ui/giftEffects'
 import { stopConfetti } from './ui/results'
 import { renderPanel } from './ui/modals'
 
@@ -461,16 +462,18 @@ function startRematch() {
   draw()
 }
 
-function finishGiftResolution(events: GameEvent[]) {
-  if (!game) return
+function finishGiftResolution(target?: number) {
+  if (!game?.pendingGift) return
+  const gift = game.pendingGift
+  const events = resolveGift(game, target)
+  if (!events.length) return
   drawBoard()
-  effects(events)
+  // The live HUD already announces these phases. Keep the photos unobstructed.
+  const boardEffect = game.phase === 'miracle' || game.phase === 'snowstorm'
+  effects(boardEffect ? events.filter(event => 'sound' in event) : events)
+  playGiftEffect(app, gift, target)
   lastTime = performance.now()
-  if (game.phase === 'gift') {
-    focusAt(party, 0)
-  } else {
-    focusAt(app, boardFocusIndex)
-  }
+  focusAt(app, boardFocusIndex)
 }
 
 function giftContinue() {
@@ -482,8 +485,7 @@ function giftContinue() {
     }
     return
   }
-  const events = resolveGift(game)
-  if (events.length) finishGiftResolution(events)
+  finishGiftResolution()
 }
 
 function giftBack() {
@@ -496,8 +498,7 @@ function giftBack() {
 
 function giftChooseTarget(targetIndex: number) {
   if (!game || busy || game.phase !== 'gift' || !game.pendingGift) return
-  const events = resolveGift(game, targetIndex)
-  if (events.length) finishGiftResolution(events)
+  finishGiftResolution(targetIndex)
 }
 
 async function cleanupOrphanAvatar(oldFilename: string | undefined) {

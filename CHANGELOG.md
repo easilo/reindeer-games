@@ -4,6 +4,10 @@ All notable changes to Reindeer Games are documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- Each Mystery Present now animates its effect on the board or scoreboard after confirmation. Reduced motion keeps the highlights and score changes without moving particles.
+
 ### Changed
 
 - Enlarged the controller handoff, Mystery Presents, card reveals, alerts, menus and results for easier reading on handhelds and TVs.
