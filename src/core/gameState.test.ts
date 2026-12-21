@@ -656,6 +656,58 @@ describe('Party Mode Mystery Present integration', () => {
     expect(soloParty.deck.some(c => c.id === 'gift')).toBe(false)
   })
 
+  it('replaces photo pairs while respecting deck capacity, effect count, and mode', () => {
+    for (const [requested, expected] of [[1, 1], [3, 3], [5, 5], [99, 5], [0, 1], [-3, 1], [1.5, 1]]) {
+      const game = newGame(makeConfig({ pairs: 12, mode: 'party', giftPairs: requested, special: true }))
+      expect(game.deck).toHaveLength(24)
+      expect(game.deck.filter(c => c.id === 'gift')).toHaveLength(2 * expected)
+      expect(game.deck.filter(c => typeof c.id === 'number')).toHaveLength(20 - 2 * expected)
+      expect(new Set(game.deck).size).toBe(24)
+    }
+    expect(deckBreakdown(6, 3, true, 'party', 5)).toMatchObject({ giftPairs: 2, photoPairs: 2 })
+    expect(deckBreakdown(6, 3, false, 'party', 5)).toMatchObject({ giftPairs: 4, photoPairs: 2 })
+    expect(deckBreakdown(12, 1, true, 'party', 5).giftPairs).toBe(0)
+    expect(deckBreakdown(12, 3, true, 'classic', 5).giftPairs).toBe(0)
+    const tiny = newGame(makeConfig({ mode: 'party', giftPairs: 5 }), ['a', 'b'])
+    expect(tiny.deck.filter(c => c.id === 'gift')).toHaveLength(2)
+    expect(tiny.deck.filter(c => c.img)).toHaveLength(4)
+  })
+
+  it('finishes with five unique surprises even if all presents are matched last', () => {
+    for (const giftsFirst of [true, false]) {
+      for (let seed = 1; seed <= 40; seed++) {
+        const rng = makeRng(seed)
+        const game = newGame(makeConfig({ pairs: 8, giftPairs: 5, mode: 'party' }), [], rng)
+        startTurn(game, rng)
+        const draws = new Set<string>()
+        for (let match = 0; match < 8; match++) {
+          expect(game.phase).toBe('turn')
+          const presents = game.deck.flatMap((c, i) => c.id === 'gift' && c.owner === null ? [i] : [])
+          const useGift = giftsFirst ? match < 5 : match >= 3
+          const [a, b] = useGift ? [presents[0], presents.at(-1)!] : findUnmatchedPair(game)
+          flip(game, a)
+          flip(game, b)
+          advance(game, 2000, rng)
+          if (useGift) {
+            expect(game.phase).toBe('gift')
+            const pending = game.pendingGift!
+            expect(draws.has(pending.effect)).toBe(false)
+            draws.add(pending.effect)
+            expect(resolveGift(game, pending.targets[0], rng).length).toBeGreaterThan(0)
+            expect(game.usedGiftEffects).toEqual([...draws])
+          }
+          if (game.phase === 'miracle' || game.phase === 'snowstorm') advance(game, game.remaining, rng)
+          if (game.phase === 'cap') advance(game, game.remaining, rng)
+        }
+        expect(draws.size).toBe(5)
+        expect(game.scores.every(score => score >= 0)).toBe(true)
+        expect(game.found).toBe(8)
+        advance(game, 600, rng)
+        expect(game.phase).toBe('won')
+      }
+    }
+  })
+
   it('freezes turn timer during gift choice, supports B back without rerolling, pause, and invalid target rejection', () => {
     const rng = makeRng(62)
     const game = newGame(makeConfig({ pairs: 4, special: false, mode: 'party', timer: 15 }), [], rng)
@@ -700,6 +752,8 @@ describe('Party Mode Mystery Present integration', () => {
     expect(resolveGift(game, 99)).toEqual([])
     expect(game.phase).toBe('gift')
     expect(game.scores[opponent]).toBe(3)
+
+    expect(game.usedGiftEffects).toEqual([])
 
     // Valid target resolves Naughty List (-1, nobody receives it) and resumes actor's turn.
     const res = resolveGift(game, opponent)

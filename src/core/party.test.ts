@@ -74,6 +74,34 @@ describe('gift selection', () => {
     expect(game).toEqual(before)
   })
 
+  it.each([
+    ['double_trouble', [1, 5, 0], [1, 7, 0]],
+    ['christmas_miracle', [1, 5, 1], [3, 5, 3]],
+    ['snowstorm', [1, 5, 0], [2, 5, 1]],
+    ['naughty_list', [0, 5, 0], [0, 4, 0]],
+  ] as const)('resolves a last remaining %s when there is no valid normal target', (effect, before, after) => {
+    const game = fixture()
+    game.streak = 2
+    game.scores = [...before]
+    game.deck.forEach(card => { card.owner = 0 })
+    game.usedGiftEffects = (Object.keys(GIFT_CATALOG) as GiftEffectId[]).filter(id => id !== effect)
+    const pending = rollGiftEffect(game, seeded(3))!
+    expect(pending).toMatchObject({ effect, needsTarget: false, targets: [] })
+    expect(game.scores).toEqual(before)
+    expect(applyGiftEffect(game, pending)?.effect).toBe(effect)
+    expect(game.scores).toEqual(after)
+    game.usedGiftEffects.push(effect)
+    expect(rollGiftEffect(game)).toBeNull()
+  })
+
+  it('prefers a playable effect when only identical present cards remain', () => {
+    const game = fixture()
+    game.deck.forEach(card => { card.owner = card.id === 'gift' ? null : 0 })
+    game.usedGiftEffects = ['naughty_list']
+    expect(eligibleGiftEffects(game)).toEqual(['secret_santa'])
+    expect(rollGiftEffect(game)?.effect).toBe('secret_santa')
+  })
+
   it('never rolls in solo play', () => {
     const game = fixture(['Ada'])
     expect(eligibleGiftEffects(game)).toEqual([])

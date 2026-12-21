@@ -33,6 +33,9 @@ export const GIFT_CATALOG: Record<GiftEffectId, {
   },
 }
 
+const allEffects = Object.keys(GIFT_CATALOG) as GiftEffectId[]
+export const MAX_GIFT_PAIRS = allEffects.length
+
 export function canRearrangeUnmatched(deck: readonly Card[]): boolean {
   const first = deck.find(card => card.owner === null)
   return deck.some(card => card.owner === null && card.id !== first?.id)
@@ -46,23 +49,66 @@ export function eligibleGiftTargets(game: GameState, effect: GiftEffectId): numb
 
 export function eligibleGiftEffects(game: GameState): GiftEffectId[] {
   if (game.players.length <= 1) return []
-  const remaining = game.deck.some(card => card.owner === null)
+  const remaining = game.deck.some(card => card.owner === null && card.id !== 'gift')
   const pool: GiftEffectId[] = []
   if (remaining) pool.push('double_trouble')
   if (eligibleGiftTargets(game, 'naughty_list').length) pool.push('naughty_list')
   if (remaining) pool.push('christmas_miracle')
   if (eligibleGiftTargets(game, 'secret_santa').length) pool.push('secret_santa')
   if (canRearrangeUnmatched(game.deck)) pool.push('snowstorm')
-  return pool
+  return pool.filter(effect => !game.usedGiftEffects.includes(effect))
 }
 
 function drawIndex(length: number, random: () => number) {
   return Math.min(length - 1, Math.floor(Math.max(0, random()) * length))
 }
 
+// When only unusable effects are left, resolve one as a score change.
+// The preview and the award share the same deltas, including ties for last.
+function scoreGift(game: GameState, effect: GiftEffectId): PendingGift {
+  const actor = game.cur
+  const lowest = Math.min(...game.scores)
+  const scores = game.scores.map(() => 0)
+  let summary: string
+  let detail: string
+  switch (effect) {
+    case 'double_trouble':
+      scores[actor] = game.streak
+      summary = 'This match pays double!'
+      detail = `Only presents were left. You get ${game.streak} extra ${game.streak === 1 ? 'point' : 'points'} now.`
+      break
+    case 'naughty_list':
+      scores[actor] = -1
+      summary = 'You landed on the Naughty List!'
+      detail = 'Everyone else has zero points, so you lose 1 point instead.'
+      break
+    case 'christmas_miracle':
+      game.scores.forEach((score, i) => { if (score === lowest) scores[i] = 2 })
+      summary = 'A comeback bonus!'
+      detail = 'No photos remain to peek at. Everyone tied for last gets 2 points.'
+      break
+    case 'snowstorm':
+      scores.fill(1)
+      scores[actor] = 0
+      summary = 'Snowballs for the other players!'
+      detail = 'No cards can change places. Each other player gets 1 point.'
+      break
+    case 'secret_santa':
+      throw new Error('Secret Santa always has a target in multiplayer.')
+  }
+  return {
+    effect, actor, title: GIFT_CATALOG[effect].title, summary, detail,
+    needsTarget: false, targets: [], step: 'intro', scoreChanges: scores,
+  }
+}
+
 export function rollGiftEffect(game: GameState, random: () => number = Math.random): PendingGift | null {
+  if (game.players.length <= 1) return null
   const pool = eligibleGiftEffects(game)
-  if (!pool.length) return null
+  if (!pool.length) {
+    const unused = allEffects.filter(effect => !game.usedGiftEffects.includes(effect))
+    return unused.length ? scoreGift(game, unused[drawIndex(unused.length, random)]) : null
+  }
   const effect = pool[drawIndex(pool.length, random)]
   return {
     effect, actor: game.cur, ...GIFT_CATALOG[effect],
@@ -111,6 +157,10 @@ export function applyGiftEffect(
   game: GameState, pending: PendingGift, targetIndex?: number, random: () => number = Math.random,
 ): GiftResolutionResult | null {
   const { effect, actor } = pending
+  if (pending.scoreChanges) {
+    pending.scoreChanges.forEach((delta, i) => { game.scores[i] += delta })
+    return { effect, sound: effect === 'naughty_list' || effect === 'snowstorm' ? 'gift_mischief' : 'gift_good' }
+  }
   const target = targetIndex ?? -1
   if (pending.needsTarget || GIFT_CATALOG[effect].needsTarget) {
     if (!Number.isInteger(target) || target === actor || target < 0 || target >= game.players.length

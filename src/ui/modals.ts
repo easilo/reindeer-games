@@ -1,5 +1,5 @@
 import { gift, grinch, santa } from '../core/art'
-import { deckBreakdown, effectiveMode, pairCount, pairOptions, randomizeActivePlayers } from '../core/gameState'
+import { deckBreakdown, effectiveMode, giftPairLimit, pairCount, pairOptions, randomizeActivePlayers } from '../core/gameState'
 import { createPortrait } from './portraits'
 import { renderPodiumPanel, renderRoundPanel, renderWinPanel as renderResultsWinPanel } from './results'
 import { DEFAULT_SFX_VOLUME, playerColor } from '../core/types'
@@ -282,6 +282,12 @@ function renderRulesPanel(root: HTMLElement, model: ViewModel): void {
   const initialPairs = pairCount(model.photos.length, config.pairs, active, config.special, initialMode)
   const pairs = select('Deck Size', initialPairs,
     initialSizes.map(n => [n, `${n} pairs (${n * 2} cards)`]))
+  const presents = select('Mystery Presents', 1, [])
+  const presentRow = presents.parentElement!
+  const presentHint = document.createElement('small')
+  presentHint.textContent = 'Each pair has a different effect.'
+  presentHint.setAttribute('aria-hidden', 'true')
+  presentRow.insertBefore(presentHint, presents)
   const timer = select('Turn Timer', config.timer,
     [0, 10, 15, 20, 30, 45].map(n => [n, n ? `${n}s` : 'Off']))
   const reveal = select('Miss Reveal Delay', config.reveal, [1, 2, 3].map(n => [n, `${n}s`]))
@@ -310,10 +316,23 @@ function renderRulesPanel(root: HTMLElement, model: ViewModel): void {
       pairs.add(new Option(`${n} pairs (${n * 2} cards)`, String(n), false, n === next))
     }
   }
+  const syncPresents = () => {
+    const isParty = effectiveMode(mode.value as GameMode, active) === 'party'
+    const limit = giftPairLimit(Number(pairs.value), special.checked)
+    presentRow.hidden = !isParty || !limit
+    if (presentRow.hidden || presents.options.length === limit) return
+    const selected = Math.min(limit, Number(presents.value) || config.giftPairs || 1)
+    presents.replaceChildren()
+    for (let n = 1; n <= limit; n++) {
+      const label = `${n * 2} cards (${n} ${n === 1 ? 'pair' : 'pairs'})`
+      presents.add(new Option(label, String(n), false, n === selected))
+    }
+  }
   const settings = () => ({
     mode: mode.value as GameMode,
     series: Number(series.value) as SeriesLength,
     pairs: Number(pairs.value),
+    giftPairs: Number(presents.value) || config.giftPairs || 1,
     timer: Number(timer.value),
     reveal: Number(reveal.value),
     special: special.checked,
@@ -321,12 +340,13 @@ function renderRulesPanel(root: HTMLElement, model: ViewModel): void {
   const save = makeButton('Save & Play', () => model.update(settings(), true))
   const refresh = () => {
     syncPairOptions()
+    syncPresents()
     const rules = settings()
     const actualMode = effectiveMode(rules.mode, active)
-    const breakdown = deckBreakdown(rules.pairs, active, rules.special, actualMode)
+    const breakdown = deckBreakdown(rules.pairs, active, rules.special, actualMode, rules.giftPairs)
     const parts = [`${breakdown.photoPairs} photo pairs`]
     if (breakdown.specialPairs) parts.push('Santa & Grinch')
-    if (breakdown.giftPairs) parts.push('Mystery Present')
+    if (breakdown.giftPairs) parts.push(`${breakdown.giftPairs} present ${breakdown.giftPairs === 1 ? 'pair' : 'pairs'}`)
     summary.textContent = rules.pairs ? `${parts.join(' + ')} = ${breakdown.cards} cards` : 'Choose at least two photos to play.'
     save.disabled = !pairs.value
     note.textContent = active < 2
@@ -474,7 +494,7 @@ function renderHowPanel(root: HTMLElement, model: ViewModel): void {
     illustrate(santa, 'Reset your streak')
     illustrate(grinch, 'Steal up to 2 points')
   }
-  if (effectiveMode(model.config.mode, active) === 'party') illustrate(gift, 'Unwrap a surprise')
+  if (effectiveMode(model.config.mode, active) === 'party') illustrate(gift, 'Match any two presents. Effects never repeat in a round.')
   if (showcase.childElementCount) content.append(showcase)
 
   const list = document.createElement('ol')

@@ -31,9 +31,23 @@ After a miss, a timeout, or three consecutive matches, pass the controller. The 
 ### Ways to play
 
 - **Classic** — Match pairs for points. With special cards enabled, Santa resets your streak and lets you keep playing. The Grinch steals up to two extra points from your highest-scoring opponent.
-- **Party** — Each multiplayer round replaces one photo pair with one Mystery Present pair. Matching the two presents can double your next match, take a point from an opponent, give someone two points, reveal up to four cards, or shuffle the face-down cards.
+- **Party** — Choose **Rules ? Mode ? Party** with at least two active players. Use **Mystery Presents** to choose 2, 4, 6, 8 or 10 cards. Each pair replaces a photo pair. Smaller decks limit the choices to keep at least two photo pairs.
 - **Tournament** — Play three or five rounds with the same players, photos, and rules. Scores carry over to a final podium with group awards.
 - **Solo** — Select one player to practice on a Classic board without a timer or special cards.
+
+### Mystery Presents
+
+Match any two presents to unwrap one surprise. Each effect appears at most once per round. Tournaments keep your card count and reset the effects each round. Existing saves start with two present cards.
+
+The game picks an unused effect that can still work. If none can, the present shows a scoring alternative before you activate it.
+
+| Effect | Usual result | When no unused effect can work normally |
+| --- | --- | --- |
+| Double Trouble | Double your next match, excluding presents and steals | Double this match instead |
+| Naughty List | Take one point from an opponent who has points | Lose one point yourself if all opponents have zero |
+| Christmas Miracle | Peek at up to four unmatched cards | Everyone tied for last gains two points |
+| Secret Santa | Give another player two points | Always available until used |
+| Snowstorm | Shuffle the face-down cards | All other players gain one point |
 
 ## Controls
 

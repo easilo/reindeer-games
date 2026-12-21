@@ -23,6 +23,7 @@ export interface AppConfig {
   sfxVolume?: number
   voice: string
   mode?: GameMode
+  giftPairs?: number
   series?: SeriesLength
 }
 
@@ -72,6 +73,7 @@ export interface PendingGift {
   detail: string
   needsTarget: boolean
   targets: number[]
+  scoreChanges?: number[] // Only used when every remaining effect needs an unavailable target.
   step: 'intro' | 'target'
 }
 
@@ -126,6 +128,7 @@ export interface GameState {
   multipliers: number[] // per-player next-match multiplier (1 normal, 2 Double Trouble)
   miracle: number[] // indices temporarily revealed by Christmas Miracle
   pendingGift: PendingGift | null
+  usedGiftEffects: GiftEffectId[]
   turnAttempts: number // 2-card attempts taken on current turn; not reset by Santa
   stats: PlayerRoundStats[]
   roundId: string
@@ -209,6 +212,7 @@ export interface SeriesStanding {
 export interface LockedSeriesSettings {
   mode: GameMode
   seriesLength: 3 | 5
+  giftPairs: number
   pairs: number
   timer: number
   special: boolean

@@ -4,6 +4,12 @@ All notable changes to Reindeer Games are documented in this file.
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-20
+
+### Added
+- Choose up to five Mystery Present pairs in multiplayer Party Mode. The Rules panel shows the card count and keeps at least two photo pairs on the board.
+- Match any two presents for a different effect each time. Effects reset every round. If no unused effect has a valid target, the game explains a scoring alternative before you activate it.
+
 ## [1.3.1] - 2026-12-20
 
 ### Changed

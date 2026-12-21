@@ -1,4 +1,4 @@
-import { applyGiftEffect, rollGiftEffect } from './party'
+import { applyGiftEffect, MAX_GIFT_PAIRS, rollGiftEffect } from './party'
 import { playerColor } from './types'
 import type {
   AppConfig,
@@ -32,15 +32,18 @@ export function effectiveMode(requested: GameMode | undefined, activePlayerCount
   return requested === 'party' && activePlayerCount > 1 ? 'party' : 'classic'
 }
 
+// Keep at least two photo pairs and reserve a different effect for each present pair.
+export function giftPairLimit(totalPairs: number, special: boolean): number {
+  return Math.max(0, Math.min(MAX_GIFT_PAIRS, totalPairs - (special ? 2 : 0) - 2))
+}
+
 export function extraPairCount(
   activePlayerCount: number,
   special: boolean,
   mode: GameMode = 'classic',
 ): number {
-  const isMulti = activePlayerCount > 1
-  const specialPairs = isMulti && special ? 2 : 0
-  const giftPairs = isMulti && effectiveMode(mode, activePlayerCount) === 'party' ? 1 : 0
-  return specialPairs + giftPairs
+  const specialPairs = activePlayerCount > 1 && special ? 2 : 0
+  return specialPairs + (effectiveMode(mode, activePlayerCount) === 'party' ? 1 : 0)
 }
 
 export interface DeckBreakdown {
@@ -56,10 +59,12 @@ export function deckBreakdown(
   activePlayerCount: number,
   special: boolean,
   mode: GameMode = 'classic',
+  requestedGiftPairs = 1,
 ): DeckBreakdown {
-  const isMulti = activePlayerCount > 1
-  const specialPairs = isMulti && special ? 2 : 0
-  const giftPairs = isMulti && effectiveMode(mode, activePlayerCount) === 'party' ? 1 : 0
+  const specialPairs = activePlayerCount > 1 && special ? 2 : 0
+  const requested = Number.isInteger(requestedGiftPairs) ? Math.max(1, requestedGiftPairs) : 1
+  const giftPairs = effectiveMode(mode, activePlayerCount) === 'party'
+    ? Math.min(requested, giftPairLimit(totalPairs, special)) : 0
   const photoPairs = Math.max(0, totalPairs - specialPairs - giftPairs)
   const resolvedTotal = photoPairs + specialPairs + giftPairs
   return {
@@ -79,6 +84,7 @@ export function pairOptions(
 ): number[] {
   const availablePhotos = photoCount || 18
   if (availablePhotos < 2) return []
+  // Only the first present is required. Extra presents replace photos within the chosen deck.
   const extras = extraPairCount(activePlayerCount, special, mode)
   const minPairs = extras + 2
   const maxPairs = maxFullRowPairs(availablePhotos + extras)
@@ -160,14 +166,14 @@ export function newGame(
     avatarUrl: friend.avatar ? avatars[friend.avatar] : undefined,
   }))
 
-  const breakdown = deckBreakdown(count, players.length, config.special, mode)
+  const breakdown = deckBreakdown(count, players.length, config.special, mode, config.giftPairs)
   const pool: Card[] = Array.from({ length: photos.length || 18 }, (_, id) =>
     ({ id, img: photos[id], owner: null }))
   const pairs = shuffle(pool, random).slice(0, breakdown.photoPairs)
   if (breakdown.specialPairs) {
     pairs.push({ id: 'santa', owner: null }, { id: 'grinch', owner: null })
   }
-  if (breakdown.giftPairs) {
+  for (let i = 0; i < breakdown.giftPairs; i++) {
     pairs.push({ id: 'gift', owner: null })
   }
 
@@ -192,6 +198,7 @@ export function newGame(
     multipliers: players.map(() => 1),
     miracle: [],
     pendingGift: null,
+    usedGiftEffects: [],
     turnAttempts: 0,
     stats: players.map(emptyStats),
     roundId: options.roundId ?? `round-${++roundCounter}`,
@@ -337,6 +344,7 @@ export function resolveGift(
   const result = applyGiftEffect(game, game.pendingGift, targetIndex, random)
   if (!result) return []
 
+  game.usedGiftEffects.push(result.effect)
   game.pendingGift = null
   const events: GameEvent[] = [{ sound: result.sound }]
   if (result.feedback) events.push({ feedback: result.feedback })

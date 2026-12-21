@@ -180,6 +180,11 @@
   padding: min(1rem, 1.6vh) 1.5rem;
   gap: min(.6rem, .95vh);
 }
+.panel:has(.deck-summary) .row small { margin-right: auto; color: var(--cream-soft); }
+@media (max-width: 800px) {
+  .panel:has(.deck-summary) .row small { display: none; }
+}
+.panel:has(.deck-summary) .row[hidden] { display: none; }
 .panel:has(.deck-summary) .row {
   padding: .25em .85em;
   font-size: 1.06rem;
@@ -463,6 +468,9 @@
 
 @media (max-height: 780px) {
   .panel:has(.deck-summary), .audio-panel { max-height: 94vh; }
+  .panel:has(.deck-summary) .content { gap: .35rem; }
+  .panel:has(.deck-summary) .row { padding-block: .16em; }
+  .panel:has(.deck-summary) select { min-height: 2em; padding-block: .25em; }
   .panel > .actions { padding-block: .85rem; }
   .panel:has(.rules-list) .content { padding-block: .6rem; gap: .5rem; }
   .rules-list > li { padding-block: .33em; }

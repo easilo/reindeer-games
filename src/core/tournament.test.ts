@@ -119,7 +119,7 @@ describe('tournament', () => {
     }
     const setup = getNextRoundSetup(series, live, avatars)
     expect(setup.config).toEqual({
-      ...live, roster: series.settings.roster, mode: 'party', series: 3, pairs: 5, timer: 10, special: true, reveal: 2,
+      ...live, roster: series.settings.roster, mode: 'party', series: 3, pairs: 5, giftPairs: 1, timer: 10, special: true, reveal: 2,
     })
     expect(setup.photos).toEqual(['x', 'y'])
     expect(setup.options).toEqual({ avatars, mode: 'party', round: 2, seriesLength: 3 })
@@ -131,6 +131,20 @@ describe('tournament', () => {
     expect(fresh).toEqual({ ...initial, id: fresh.id })
     expect(fresh.settings.roster[0].name).toBe('Alex')
     expect(fresh.settings.photos).toEqual(['x', 'y'])
+  })
+
+  it('locks the present count and resets used effects each round and rematch', () => {
+    let series = createSeries({ ...config(), giftPairs: 4 }, [])
+    for (let round = 1; round <= 3; round++) {
+      const game = deal(series)
+      expect(game.deck.filter(c => c.id === 'gift')).toHaveLength(8)
+      expect(game.usedGiftEffects).toEqual([])
+      game.usedGiftEffects.push('snowstorm')
+      series = recordRound(series, game).series
+    }
+    const rematch = createRematchSeries(series, { ...config(), giftPairs: 2 })
+    expect(rematch.settings.giftPairs).toBe(4)
+    expect(deal(rematch).usedGiftEffects).toEqual([])
   })
 
   it('rejects single games, solo play and duplicate IDs', () => {

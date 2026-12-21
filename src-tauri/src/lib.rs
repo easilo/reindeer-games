@@ -65,6 +65,7 @@ fn default_series() -> u8 {
 struct AppConfig {
     roster: Vec<Friend>,
     pairs: usize,
+    gift_pairs: usize,
     timer: u32,
     special: bool,
     reveal: u32,
@@ -91,6 +92,7 @@ impl Default for AppConfig {
                 })
                 .collect(),
             pairs: 12,
+            gift_pairs: 1,
             timer: 20,
             special: true,
             reveal: 2,
@@ -458,6 +460,17 @@ mod tests {
         assert_eq!(json["sfxVolume"], 70);
         assert_eq!(json["mode"], "classic");
         assert_eq!(json["series"], 1);
+        assert_eq!(json["giftPairs"], 1);
+    }
+
+    #[test]
+    fn party_present_pairs_round_trip() {
+        let raw = r#"{"mode":"party","pairs":12,"giftPairs":4}"#;
+        let config: AppConfig = serde_json::from_str(raw).unwrap();
+        assert_eq!(config.gift_pairs, 4);
+        let json = serde_json::to_value(config).unwrap();
+        assert_eq!(json["giftPairs"], 4);
+        assert_eq!(json["pairs"], 12);
     }
 
     #[test]

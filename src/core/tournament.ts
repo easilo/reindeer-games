@@ -1,4 +1,4 @@
-﻿import { effectiveMode, pairCount, rank } from './gameState'
+﻿import { deckBreakdown, effectiveMode, pairCount, rank } from './gameState'
 import { playerColor } from './types'
 import type {
   AppConfig, Award, GameState, NewGameOptions, PlayerRoundStats, Ranking, SeriesStanding, SeriesState,
@@ -18,6 +18,7 @@ export function createSeries(config: AppConfig, photos: readonly string[], avata
     id, name, avatar, index, color: playerColor(index), avatarUrl: avatar ? avatars[avatar] : undefined,
   }))
   const mode = effectiveMode(config.mode, roster.length)
+  const pairs = pairCount(photos.length, config.pairs, roster.length, config.special, mode)
   return {
     id: crypto.randomUUID(),
     totalRounds: config.series,
@@ -31,7 +32,8 @@ export function createSeries(config: AppConfig, photos: readonly string[], avata
     settings: Object.freeze({
       mode,
       seriesLength: config.series,
-      pairs: pairCount(photos.length, config.pairs, roster.length, config.special, mode),
+      pairs,
+      giftPairs: deckBreakdown(pairs, roster.length, config.special, mode, config.giftPairs).giftPairs,
       timer: config.timer,
       special: config.special,
       reveal: config.reveal,
